@@ -16,35 +16,35 @@ class SpatialCameraController(TemplateController):
     """Controller for camera acquisition."""
 
     def __init__(self, parent=None):
-        super().__init__(parent)
+        super().__init__(parent=parent)
         # Attributes initialization
         self.x_cross = None
         self.y_cross = None
         self.contrast_enabled = False       # Enhance contrast
-        self.img_dir = self._get_image_dir(self.parent.parent.config['img_dir'])
+        self.img_dir = self._get_image_dir(self.get_config('img_dir'))
         self.thread = None
         self.worker = None
 
         # Widgets
-        self.top_left = ImageDisplayWithCrosshair()
-        self.bot_left = HistoStatsWidget()
+        self.top_left = ImageDisplayWithCrosshair(self)
+        self.bot_left = HistoStatsWidget(self)
         self.bot_right = HistoSaveWidget(self)
-        self.top_right = XYMultiChartWidget(allow_point_selection=False)
+        self.top_right = XYMultiChartWidget(allow_point_selection=False, parent=self)
         self.bot_left.set_background('white')
         # Bits depth
-        bits_depth = int(self.parent.variables.get('bits_depth', 8))
+        bits_depth = int(self.get_variables('bits_depth'))
         self.top_left.set_bits_depth(bits_depth)
         self.bot_left.set_bits_depth(bits_depth)
         self.bot_left.set_labels(translate('histo_xlabel'), translate('histo_ylabel'))
 
         # Initial Image
-        initial_image = self.parent.variables.get('image')
+        initial_image = self.get_variables('image')
         if initial_image is not None:
             self.top_left.set_image_from_array(initial_image)
             self.update_histogram(initial_image)
             self.update_slices(initial_image)
         # Camera infos
-        camera = self.parent.variables['camera']
+        camera = self.get_variables('camera')
         if camera is not None:
             expo_init = camera.get_parameter('ExposureTime')
             self.bot_right.set_exposure_time(expo_init)
@@ -99,7 +99,7 @@ class SpatialCameraController(TemplateController):
         """
         # Test if contrast is checked
         if self.contrast_enabled:
-            bits_depth = int(self.parent.variables['bits_depth'])
+            bits_depth = int(self.get_variables('bits_depth'))
             # new_image = np.log10(image + 0.01)
             max_image = np.max(image)
             image_out = (image / max_image * (2**bits_depth - 1)).astype(np.uint16)
@@ -110,7 +110,7 @@ class SpatialCameraController(TemplateController):
         self.update_histogram(image)
         self.update_slices(image)
         # Store new image.
-        self.parent.variables['image'] = image.copy()
+        self.set_variables('image', image.copy())
 
     def handle_xy_changed(self, x, y):
         """
@@ -122,7 +122,7 @@ class SpatialCameraController(TemplateController):
         self.bot_right.save_slice_button.setEnabled(True)
         self.x_cross = x
         self.y_cross = y
-        image = self.parent.variables.get('image')
+        image = self.get_variables('image')
         if image is not None:
             self.update_slices(image)
 
@@ -211,7 +211,7 @@ class SpatialCameraController(TemplateController):
         Stop the camera cleanly and release resources.
         """
         self.stop_live()
-        camera = self.parent.variables["camera"]
+        camera = self.get_variables("camera")
         if camera is not None:
             if getattr(camera, "is_open", False):
                 camera.close()

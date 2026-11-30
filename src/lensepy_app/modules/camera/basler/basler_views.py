@@ -3,9 +3,10 @@ from PyQt6.QtWidgets import (
     QLineEdit, QGridLayout, QPushButton, QWidget, QVBoxLayout, QLabel, QHBoxLayout)
 
 from lensepy import translate
-from lensepy.css import *
 from lensepy.utils import *
 from lensepy_app import *
+from lensepy_app.css import *
+from lensepy_app.appli import ModuleWidget
 from lensepy_app.widgets import *
 from lensepy_app.widgets.objects import LabelWidget, SelectWidget
 
@@ -14,7 +15,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from lensepy_app.modules.camera.basler.basler_controller import BaslerController
 
-class CameraInfosWidget(QWidget):
+class CameraInfosWidget(ModuleWidget):
     """
     Widget to display image infos.
     """
@@ -25,35 +26,34 @@ class CameraInfosWidget(QWidget):
     roi_activated = pyqtSignal(bool)
 
     def __init__(self, parent=None):
-        super().__init__(None)
+        super().__init__(parent=parent)
         # Attributes
-        self.parent: BaslerController = parent  # BaslerController or any CameraController
-        self.roi_activated_state = self.parent.parent.variables["roi_activated"]
-        self.camera = self.parent.get_variables()['camera']
+        self.roi_activated_state = self.get_variables("roi_activated")
+        self.camera = self.get_variables('camera')
         # Graphical objects
         layout = QVBoxLayout()
 
         label = QLabel(translate('basler_infos_title'))
-        label.setStyleSheet(styleH2)
+        label.setStyleSheet(STYLE_H2[self.global_theme][self.global_mode])
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(label)
         layout.addWidget(make_hline())
 
-        self.label_name = LabelWidget(translate('basler_infos_name'), '')
+        self.label_name = LabelWidget(translate('basler_infos_name'), '', parent=self.controller)
         layout.addWidget(self.label_name)
-        self.label_serial = LabelWidget(translate('basler_infos_serial'), '')
+        self.label_serial = LabelWidget(translate('basler_infos_serial'), '', parent=self.controller)
         layout.addWidget(self.label_serial)
         layout.addWidget(make_hline())
 
-        self.label_size = LabelWidget(translate('basler_infos_size'), '', 'pixels')
+        self.label_size = LabelWidget(translate('basler_infos_size'), '', 'pixels', parent=self.controller)
         layout.addWidget(self.label_size)
-        self.color_choice = self.parent.colormode
-        self.label_color_mode = SelectWidget(translate('basler_infos_color_mode'), self.color_choice)
+        self.color_choice = self.controller.colormode
+        self.label_color_mode = SelectWidget(translate('basler_infos_color_mode'), self.color_choice, parent=self.controller)
         self.label_color_mode.choice_selected.connect(self.handle_color_mode_changed)
         layout.addWidget(self.label_color_mode)
         layout.addWidget(make_hline())
 
-        self.roi_widget = CameraROIWidget(self.parent)
+        self.roi_widget = CameraROIWidget(self.controller)
         self.roi_widget.roi_checked.connect(self.handle_roi_checked)
         self.roi_widget.roi_centered.connect(lambda coords: self.roi_centered.emit(coords))
         self.roi_widget.roi_reset.connect(lambda: self.roi_reset.emit())
@@ -61,11 +61,11 @@ class CameraInfosWidget(QWidget):
         layout.addWidget(self.roi_widget)
 
         self.activate_roi_button = QPushButton(translate('activate_roi_button'))
-        self.activate_roi_button.setFixedHeight(BUTTON_HEIGHT)
+        self.activate_roi_button.setFixedHeight(BUTTON_HEIGHT[self.global_theme][self.global_mode])
         if self.roi_activated_state:
-            self.activate_roi_button.setStyleSheet(actived_button)
+            self.activate_roi_button.setStyleSheet(ACTIVATED_BUTTON[self.global_theme][self.global_mode])
         else:
-            self.activate_roi_button.setStyleSheet(unactived_button)
+            self.activate_roi_button.setStyleSheet(INACTIVATED_BUTTON[self.global_theme][self.global_mode])
         self.activate_roi_button.clicked.connect(self.handle_roi_activated)
         layout.addWidget(self.activate_roi_button)
 
@@ -96,24 +96,25 @@ class CameraInfosWidget(QWidget):
 
     def handle_roi_checked(self, value):
         self.activate_roi_button.setEnabled(value)
-        button_mode = disabled_button if not value else unactived_button
+        button_mode = DISABLED_BUTTON[self.global_theme][self.global_mode] if not value \
+            else INACTIVATED_BUTTON[self.global_theme][self.global_mode]
         self.activate_roi_button.setStyleSheet(button_mode)
         self.roi_checked.emit(value)
 
     def handle_roi_activated(self):
         self.roi_activated_state = not self.roi_activated_state
         if self.roi_activated_state:
-            self.activate_roi_button.setStyleSheet(actived_button)
+            self.activate_roi_button.setStyleSheet(ACTIVATED_BUTTON[self.global_theme][self.global_mode])
         else:
-            self.activate_roi_button.setStyleSheet(unactived_button)
+            self.activate_roi_button.setStyleSheet(INACTIVATED_BUTTON[self.global_theme][self.global_mode])
         self.roi_activated.emit(self.roi_activated_state)
 
     def update_infos(self):
         """
         Update information from camera.
         """
-        self.camera: BaslerCamera = self.parent.get_variables()['camera']
-        if self.parent.camera_connected:
+        self.camera: BaslerCamera = self.get_variables('camera')
+        if self.controller.camera_connected:
             self.camera.open()
             self.label_name.set_value(self.camera.get_parameter('DeviceModelName'))
             self.label_serial.set_value(self.camera.get_parameter('DeviceSerialNumber'))
@@ -127,7 +128,7 @@ class CameraInfosWidget(QWidget):
             self.label_size.set_value('')
 
 
-class CameraROIWidget(QWidget):
+class CameraROIWidget(ModuleWidget):
     """
     Widget to select ROI of an image.
     """
@@ -137,34 +138,33 @@ class CameraROIWidget(QWidget):
     roi_reset = pyqtSignal()
 
     def __init__(self, parent=None):
-        super().__init__(None)
-        self.parent: BaslerController = parent
+        super().__init__(parent=parent)
         # Attributes
         self.coords = [0, 0, 0, 0]   # x0, y0, x1, y1
         # Graphical objects
         layout = QVBoxLayout()
         self.setLayout(layout)
         label = QLabel(translate('camera_roi_title'))
-        label.setStyleSheet(styleH2)
+        label.setStyleSheet(STYLE_H2[self.global_theme][self.global_mode])
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(label)
         layout.addWidget(make_hline())
         # X0, Y0, X1, Y1, W, H widget
-        self.roi_select = ROISelectWidget()
+        self.roi_select = ROISelectWidget(parent=self.controller)
         self.roi_select.roi_changed.connect(self.handle_roi_changed)
         layout.addWidget(self.roi_select)
-        if self.parent.parent.variables["roi_coords"] is not None:
-            self.roi_select.set_values(self.parent.parent.variables["roi_coords"])
+        if self.get_variables("roi_coords") is not None:
+            self.roi_select.set_values(self.get_variables("roi_coords"))
         else:
             self.roi_select.set_values([0, 0, 0, 0])
         self.center_roi_button = QPushButton(translate('roi_center_button'))
-        self.center_roi_button.setStyleSheet(unactived_button)
-        self.center_roi_button.setFixedHeight(BUTTON_HEIGHT)
+        self.center_roi_button.setStyleSheet(INACTIVATED_BUTTON[self.global_theme][self.global_mode])
+        self.center_roi_button.setFixedHeight(BUTTON_HEIGHT[self.global_theme][self.global_mode])
         self.center_roi_button.clicked.connect(self.handle_roi_centered)
         layout.addWidget(self.center_roi_button)
         self.reset_roi_button = QPushButton(translate('roi_reset_button'))
-        self.reset_roi_button.setStyleSheet(unactived_button)
-        self.reset_roi_button.setFixedHeight(BUTTON_HEIGHT)
+        self.reset_roi_button.setStyleSheet(INACTIVATED_BUTTON[self.global_theme][self.global_mode])
+        self.reset_roi_button.setFixedHeight(BUTTON_HEIGHT[self.global_theme][self.global_mode])
         self.reset_roi_button.clicked.connect(self.handle_roi_reset)
         layout.addWidget(self.reset_roi_button)
 
@@ -199,30 +199,31 @@ class CameraROIWidget(QWidget):
         self.center_roi_button.setEnabled(value)
         self.reset_roi_button.setEnabled(value)
         self.roi_select.set_enabled(value)
-        button_status = disabled_button if not value else unactived_button
+        button_status = DISABLED_BUTTON[self.global_theme][self.global_mode] if not value \
+            else INACTIVATED_BUTTON[self.global_theme][self.global_mode]
         self.center_roi_button.setStyleSheet(button_status)
         self.reset_roi_button.setStyleSheet(button_status)
 
 
-class ROISelectWidget(QWidget):
+class ROISelectWidget(ModuleWidget):
     roi_changed = pyqtSignal(list)
     def __init__(self, parent=None):
-        super().__init__(None)
+        super().__init__(parent=parent)
         layout = QGridLayout()
         self.setLayout(layout)
-        self.x0_label = LineEditWidget(translate('roi_x0'), value='')
-        self.x0_label.setStyleSheet(styleH2)
-        self.y0_label = LineEditWidget(translate('roi_y0'), value='')
-        self.y0_label.setStyleSheet(styleH2)
-        self.x1_label = LineEditWidget(translate('roi_x1'), value='')
-        self.x1_label.setStyleSheet(styleH2)
-        self.y1_label = LineEditWidget(translate('roi_y1'), value='')
-        self.y1_label.setStyleSheet(styleH2)
+        self.x0_label = LineEditWidget(translate('roi_x0'), value='', parent=self.controller)
+        #self.x0_label.setStyleSheet(STYLE_H2[self.global_theme][self.global_mode])
+        self.y0_label = LineEditWidget(translate('roi_y0'), value='', parent=self.controller)
+        self.y0_label.setStyleSheet(STYLE_H2[self.global_theme][self.global_mode])
+        self.x1_label = LineEditWidget(translate('roi_x1'), value='', parent=self.controller)
+        self.x1_label.setStyleSheet(STYLE_H2[self.global_theme][self.global_mode])
+        self.y1_label = LineEditWidget(translate('roi_y1'), value='', parent=self.controller)
+        self.y1_label.setStyleSheet(STYLE_H2[self.global_theme][self.global_mode])
         # Width and Height
-        self.w_label = LineEditWidget(translate('roi_w'), value='')
-        self.w_label.setStyleSheet(styleH2)
-        self.h_label = LineEditWidget(translate('roi_h'), value='')
-        self.h_label.setStyleSheet(styleH2)
+        self.w_label = LineEditWidget(translate('roi_w'), value='', parent=self.controller)
+        self.w_label.setStyleSheet(STYLE_H2[self.global_theme][self.global_mode])
+        self.h_label = LineEditWidget(translate('roi_h'), value='', parent=self.controller)
+        self.h_label.setStyleSheet(STYLE_H2[self.global_theme][self.global_mode])
         # All enabled
         self.set_enabled(True)
         self.coords = None
@@ -314,23 +315,26 @@ class ROISelectWidget(QWidget):
         self.h_label.set_enabled(value)
 
 
-class LineEditWidget(QWidget):
+class LineEditWidget(ModuleWidget):
     """
     Widget for line edit, including a title.
     """
     edit_changed = pyqtSignal(str)
     def __init__(self, title:str='', value='', parent=None):
-        super().__init__(None)
+        super().__init__(parent=parent)
         layout = QHBoxLayout()
         self.setLayout(layout)
         self.value = value
 
         # Label
         self.label = QLabel(title)
+        #self.label.setStyleSheet(STYLE_H2[self.global_theme][self.global_mode])
         layout.addWidget(self.label, 1)
         # Line Edit
         self.line_edit = QLineEdit()
         self.line_edit.setText(value)
+        self.line_edit.setStyleSheet(STYLE_H3[self.global_theme][self.global_mode])
+        print(f'STYLE = {self.global_theme}')
         self.line_edit.editingFinished.connect(lambda: self.edit_changed.emit(self.line_edit.text()))
         layout.addWidget(self.line_edit, 2)
 

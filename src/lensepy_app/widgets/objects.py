@@ -70,6 +70,7 @@ class SelectWidget(ModuleWidget):
         self.label_title = QLabel(title)
         self.label_title.setStyleSheet(STYLE_H2[self.global_theme][self.global_mode])
         self.combo_box = QComboBox()
+        self.combo_box.setStyleSheet(STYLE_COMBOBOX[self.global_theme][self.global_mode])
         self.combo_box.addItems(values)
         self.combo_box.currentIndexChanged.connect(self.handle_choice_selected)
         # Layout

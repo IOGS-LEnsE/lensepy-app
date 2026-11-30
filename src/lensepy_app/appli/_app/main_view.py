@@ -248,3 +248,6 @@ class ModuleWidget(QWidget):
         super().__init__(None)
         self.controller = parent
         self.global_mode, self.global_theme = get_disp_mode(self.controller)
+
+    def get_variables(self, var):
+        return self.controller.get_variables(var)

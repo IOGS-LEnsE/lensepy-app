@@ -3,7 +3,7 @@ __all__ = [
     'STYLE_H1', 'STYLE_H2', 'STYLE_H3', 'NO_STYLE',
     'STYLE_L', 'STYLE_T', 'STYLE_LINEEDIT',
     'STYLE_CHECKBOX', 'GAUGE_BG', 'LABEL_BG', 'IMAGE_BG', 'IMAGE_INTRO_BG',
-    'IMAGE_TEXT',
+    'IMAGE_TEXT', 'STYLE_COMBOBOX',
     'styleL', 'styleT', 'styleL_s', 'styleT_s',
     'INACTIVATED_BUTTON', 'ACTIVATED_BUTTON', 'DISABLED_BUTTON',
     'BUTTON_HEIGHT', 'OPTIONS_BUTTON_HEIGHT', 'StyleSheet'
@@ -42,8 +42,8 @@ STYLE_H2 = {
         'LITE': f"font-size:12px; padding:0px; color:{BLUE_IOGS};font-weight: bold;"
     },
     'BLACK': {
-        'CLASSIC': f"font-size:16px; padding:0px; color:white; font-weight: bold;",
-        'LITE': f"font-size:12px; padding:0px; color:white;font-weight: bold;"
+        'CLASSIC': f"font-size:16px; padding:0px; color:white; font-weight: bold; background-color:black;",
+        'LITE': f"font-size:12px; padding:0px; color:white;font-weight: bold; background-color:black;"
     }
 }
 STYLE_H3 = {
@@ -52,8 +52,8 @@ STYLE_H3 = {
         'LITE': f"font-size:10px; padding:0px; color:{BLUE_IOGS};"
     },
     'BLACK': {
-        'CLASSIC': f"font-size:14px; padding:0px; color:white;",
-        'LITE': f"font-size:10px; padding:0px; color:white;"
+        'CLASSIC': f"font-size:14px; padding:0px; color:white; background-color:black;",
+        'LITE': f"font-size:10px; padding:0px; color:white; background-color:black;"
     }
 }
 NO_STYLE = {
@@ -143,6 +143,31 @@ style_checkbox_black = ("""
     }
 """)
 
+combo_box_black = ("""
+    QComboBox {
+        color: white;
+        background-color: black;
+        border: 1px solid gray;
+        padding: 4px;
+    }
+    QComboBox QAbstractItemView {
+        color: lightgray;
+        background-color: black;
+        selection-color: white;
+        selection-background-color: #0078D7;
+    }
+""")
+combo_box_white = ("""
+    QComboBox {
+        color: black;
+        border: 1px solid gray;
+        padding: 4px;
+    }
+    QComboBox QAbstractItemView {
+        color: gray;
+    }
+""")
+
 GAUGE_BG = {
     'WHITE': 'white',
     'BLACK': '#1d2327',
@@ -195,12 +220,12 @@ STYLE_CHECKBOX = {
 }
 STYLE_COMBOBOX = {
     'WHITE': {
-        'CLASSIC': style_checkbox_white,
-        'LITE': style_checkbox_white,
+        'CLASSIC': combo_box_white,
+        'LITE': combo_box_white,
     },
     'BLACK': {
-        'CLASSIC': style_checkbox_black,
-        'LITE': style_checkbox_black,
+        'CLASSIC': combo_box_black,
+        'LITE': combo_box_black,
     }
 }
 styleCheckbox = f"font-size: 14px; padding: 3px; color: {BLUE_IOGS}; font-weight: normal;"

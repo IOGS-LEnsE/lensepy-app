@@ -20,7 +20,7 @@ class BaslerController(TemplateController):
         """
         :param parent:
         """
-        super().__init__(parent)
+        super().__init__(parent=parent)
         # Attributes initialization
         self.camera_connected = False       # Camera is connected
         self.thread = None
@@ -31,13 +31,15 @@ class BaslerController(TemplateController):
         # Check if camera is connected
         self.init_camera()
         # Widgets
-        self.top_left = RectangleDisplayWidget()
-        self.bot_left = HistogramWidget()
+        self.top_left = RectangleDisplayWidget(self)
+        self.bot_left = HistogramWidget(self)
         self.top_right = CameraInfosWidget(self)
         self.bot_right = CameraParamsWidget(self)
         # Widgets setup and signals
         self.bot_left.set_labels(translate('histo_xlabel'), translate('histo_ylabel'))
         self.top_left.set_enabled(True)
+        theme = self.manager.get_config('global_theme')
+        self.bot_left.set_background(GAUGE_BG[theme])
         self.top_left.rectangle_changed.connect(self.handle_rect_changed)
         self.top_right.roi_changed.connect(self.handle_rect_changed)
         self.top_right.roi_centered.connect(self.handle_roi_centered)
@@ -47,23 +49,23 @@ class BaslerController(TemplateController):
         x0, y0, x1, y1 = self.camera_range
         self.top_right.set_roi([x0, y0, x1, y1])
         # Camera infos
-        camera = self.manager.get_variables('camera')
+        camera = self.get_variables('camera')
         if camera is not None:
             expo_init = camera.get_parameter('ExposureTime')
             self.bot_right.slider_expo.set_value(expo_init)
             fps_init = camera.get_parameter('BslResultingAcquisitionFrameRate')
             fps = np.round(fps_init, 2)
             self.bot_right.label_fps.set_value(str(fps))
-        if self.parent.variables['roi_coords'] is not None:
-            self.top_right.set_roi(self.parent.variables['roi_coords'])
-            self.top_left.draw_rectangle(self.parent.variables['roi_coords'])
+        if self.get_variables('roi_coords') is not None:
+            self.top_right.set_roi(self.get_variables('roi_coords'))
+            self.top_left.draw_rectangle(self.get_variables('roi_coords'))
 
     def init_view(self):
         """
         Update graphical objects of the interface.
         """
         # Update view
-        if self.manager.get_variables('camera') is not None:
+        if self.get_variables('camera') is not None:
             super().init_view()
             self.set_color_mode()
             self.set_max_exposure_time()
@@ -73,14 +75,14 @@ class BaslerController(TemplateController):
             self.bot_left.set_background('white')
             self.top_right.update_infos()
             # Init widgets
-            if self.manager.get_variables('bits_depth') is not None:
-                self.top_left.set_bits_depth(int(self.manager.get_variables('bits_depth')))
-                self.bot_left.set_bits_depth(int(self.manager.get_variables('bits_depth')))
+            if self.get_variables('bits_depth') is not None:
+                self.top_left.set_bits_depth(int(self.get_variables('bits_depth')))
+                self.bot_left.set_bits_depth(int(self.get_variables('bits_depth')))
             else:
                 self.bot_left.set_bits_depth(8)
-            if self.parent.variables['image'] is not None:
-                self.top_left.set_image_from_array(self.manager.get_variables('image'))
-                self.bot_left.set_image(self.manager.get_variables('image'))
+            if self.get_variables('image') is not None:
+                self.top_left.set_image_from_array(self.get_variables('image'))
+                self.bot_left.set_image(self.get_variables('image'))
             self.bot_left.refresh_chart()
             # Signals
             self.top_right.color_mode_changed.connect(self.handle_color_mode_changed)
@@ -91,7 +93,10 @@ class BaslerController(TemplateController):
             self.top_left = QLabel('No Camera is connected. \n'
                                    'Connect a camera first.\n'
                                    'Then restart the application.')
-            self.top_left.setStyleSheet(styleH2)
+
+            theme = self.manager.get_config('global_theme')
+            mode = self.manager.get_config('global_mode')
+            self.top_left.setStyleSheet(STYLE_H2[theme][mode])
             self.bot_left = QWidget()
             self.top_right = QWidget()
             self.bot_right = QWidget()
@@ -153,23 +158,23 @@ class BaslerController(TemplateController):
         self.bot_right.set_max_exposure_time(exposuretime_get)
 
     def update_color_mode(self):
-        camera = self.parent.variables["camera"]
+        camera = self.get_variables("camera")
         # Update to first mode if first connection
         pix_format = camera.get_parameter('PixelFormat')
-        if 'first_connexion' in self.parent.variables:
-            if self.parent.variables['first_connexion'] == 'Yes':
+        if 'first_connexion' in self.get_variables():
+            if self.get_variables('first_connexion') == 'Yes':
                 first_mode_color = self.colormode[0]
                 camera.open()
                 camera.set_parameter("PixelFormat", first_mode_color)
                 camera.initial_params["PixelFormat"] = first_mode_color
                 camera.close()
                 first_bits_depth = self.colormode_bits_depth[0]
-                self.parent.variables["bits_depth"] = first_bits_depth
+                self.set_variables("bits_depth", first_bits_depth)
             else:
                 idx = self.colormode.index(pix_format)
                 self.top_right.label_color_mode.set_choice(idx)
                 new_bits_depth = self.colormode_bits_depth[idx]
-                self.parent.variables["bits_depth"] = new_bits_depth
+                self.set_variables("bits_depth", new_bits_depth)
             black_level = camera.get_parameter('BlackLevel')
             self.bot_right.set_black_level(black_level)
 
@@ -218,13 +223,13 @@ class BaslerController(TemplateController):
         # Update Histo
         self.bot_left.set_image(image, checked=False)
         # Store new image.
-        self.parent.variables['image'] = image.copy()
+        self.set_variables('image', image.copy())
 
     def handle_exposure_time_changed(self, value):
         """
         Action performed when the exposure time changed.
         """
-        camera = self.parent.variables["camera"]
+        camera = self.get_variables("camera")
         if camera is not None:
             # Stop live safely
             self.stop_live()
@@ -242,7 +247,7 @@ class BaslerController(TemplateController):
         """
         Action performed when the color mode changed.
         """
-        camera = self.parent.variables["camera"]
+        camera = self.get_variables("camera")
         if camera is not None:
             # Stop live safely
             self.stop_live()
@@ -269,9 +274,9 @@ class BaslerController(TemplateController):
                 camera.initial_params["PixelFormat"] = new_format
                 camera.close()
             # Change bits depth
-            self.parent.variables['bits_depth'] = self.colormode_bits_depth[idx]
-            self.bot_left.set_bits_depth(int(self.parent.variables['bits_depth']))
-            self.top_left.set_bits_depth(int(self.parent.variables['bits_depth']))
+            self.set_variables('bits_depth', self.colormode_bits_depth[idx])
+            self.bot_left.set_bits_depth(int(self.get_variables('bits_depth')))
+            self.top_left.set_bits_depth(int(self.get_variables('bits_depth')))
             if 'Bayer' in new_format:
                 self.bot_left.reinit_checkbox('RGB')
             elif 'Mono' in new_format:
@@ -284,7 +289,7 @@ class BaslerController(TemplateController):
         """
         Action performed when the black level changed.
         """
-        camera = self.parent.variables["camera"]
+        camera = self.get_variables("camera")
         if camera is not None:
             # Stop live safely
             self.stop_live()
@@ -303,30 +308,30 @@ class BaslerController(TemplateController):
         coords = [int(x) for x in coords]
         roi_coords = self.check_order(coords)
         if self.check_roi_range(roi_coords):
-            self.parent.variables['roi_coords'] = roi_coords
-            self.top_right.set_roi(self.parent.variables['roi_coords'])
+            self.set_variables('roi_coords', roi_coords)
+            self.top_right.set_roi(self.get_variables('roi_coords'))
         # Update Top_Right widget
-        self.top_left.draw_rectangle(self.parent.variables['roi_coords'])
+        self.top_left.draw_rectangle(self.get_variables('roi_coords'))
 
     def handle_roi_activated(self, value):
-        self.parent.variables["roi_activated"] = value
-        camera = self.parent.variables["camera"]
+        self.set_variables("roi_activated", value)
+        camera = self.get_variables("camera")
         self.stop_live()
         self.top_right.set_enabled_roi_widget(not value)
         self.top_left.set_enabled(not value)
         if value:
-            x0, y0, x1, y1 = self.parent.variables["roi_coords"]
+            x0, y0, x1, y1 = self.get_variables("roi_coords")
             new_w = min((x1-x0) + (4-(x1-x0)%4), camera.get_parameter('WidthMax'))
             new_h = min((y1-y0) + (4-(y1-y0)%4), camera.get_parameter('HeightMax'))
             x0, y0 = x0 - x0%4, y0 - y0%4
             x1 = x0 + new_w
             y1 = y0 + new_h
-            self.parent.variables["roi_coords"] = [x0, y0, x1, y1]
+            self.set_variables("roi_coords", [x0, y0, x1, y1])
         else:
             x0, y0, x1, y1 = self._get_max_coords()
             new_w = x1
             new_h = y1
-            self.top_left.draw_rectangle(self.parent.variables["roi_coords"])
+            self.top_left.draw_rectangle(self.get_variables("roi_coords"))
         self.top_right.set_roi([x0, y0, x1, y1])
         camera.set_parameter('Width', new_w)
         camera.set_parameter('Height', new_h)
@@ -373,21 +378,21 @@ class BaslerController(TemplateController):
         new_y0 = (self.camera_range[3] - self.camera_range[1]) // 2 - new_h // 2
         new_y1 = (self.camera_range[3] - self.camera_range[1]) // 2 + new_h // 2
         if self.check_roi_range([new_x0, new_y0, new_x1, new_y1]):
-            self.parent.variables["roi_coords"] = [new_x0, new_y0, new_x1, new_y1]
-            self.top_right.set_roi(self.parent.variables["roi_coords"])
-            self.top_left.draw_rectangle(self.parent.variables["roi_coords"])
+            self.set_variables("roi_coords", [new_x0, new_y0, new_x1, new_y1])
+            self.top_right.set_roi(self.get_variables("roi_coords"))
+            self.top_left.draw_rectangle(self.get_variables("roi_coords"))
         else:
-            self.top_right.set_roi(self.parent.variables["roi_coords"])
+            self.top_right.set_roi(self.get_variables("roi_coords"))
 
     def handle_roi_reset(self):
         print("ROI Reset")
-        camera = self.parent.variables["camera"]
+        camera = self.get_variables("camera")
         self.stop_live()
         x0, y0, x1, y1 = self._get_max_coords()
-        self.parent.variables["roi_coords"] = [x0, y0, x1, y1]
-        self.top_right.set_roi(self.parent.variables["roi_coords"])
+        self.set_variables("roi_coords", [x0, y0, x1, y1])
+        self.top_right.set_roi(self.get_variables("roi_coords"))
         self.top_left.clear_rect()
-        self.top_left.draw_rectangle(self.parent.variables["roi_coords"])
+        self.top_left.draw_rectangle(self.get_variables("roi_coords"))
         self.start_live()
 
     def _get_max_coords(self):
@@ -403,7 +408,7 @@ class BaslerController(TemplateController):
         Stop the camera cleanly and release resources.
         """
         self.stop_live()
-        camera = self.parent.variables["camera"]
+        camera = self.get_variables("camera")
         if camera is not None:
             if getattr(camera, "is_open", False):
                 camera.close()

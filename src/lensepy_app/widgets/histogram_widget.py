@@ -284,7 +284,7 @@ class HistoStatsWidget(ModuleWidget):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
         self.histo_zoom = False
-        self.histo = HistogramWidget()
+        self.histo = HistogramWidget(self.controller)
         self.histo.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
         widget_zoom = QWidget()
         layout_zoom = QHBoxLayout()
