@@ -47,7 +47,7 @@ class BaslerController(TemplateController):
         x0, y0, x1, y1 = self.camera_range
         self.top_right.set_roi([x0, y0, x1, y1])
         # Camera infos
-        camera = self.parent.variables['camera']
+        camera = self.manager.get_variables('camera')
         if camera is not None:
             expo_init = camera.get_parameter('ExposureTime')
             self.bot_right.slider_expo.set_value(expo_init)
@@ -63,7 +63,7 @@ class BaslerController(TemplateController):
         Update graphical objects of the interface.
         """
         # Update view
-        if self.parent.variables['camera'] is not None:
+        if self.manager.get_variables('camera') is not None:
             super().init_view()
             self.set_color_mode()
             self.set_max_exposure_time()
@@ -73,14 +73,14 @@ class BaslerController(TemplateController):
             self.bot_left.set_background('white')
             self.top_right.update_infos()
             # Init widgets
-            if self.parent.variables['bits_depth'] is not None:
-                self.top_left.set_bits_depth(int(self.parent.variables['bits_depth']))
-                self.bot_left.set_bits_depth(int(self.parent.variables['bits_depth']))
+            if self.manager.get_variables('bits_depth') is not None:
+                self.top_left.set_bits_depth(int(self.manager.get_variables('bits_depth')))
+                self.bot_left.set_bits_depth(int(self.manager.get_variables('bits_depth')))
             else:
                 self.bot_left.set_bits_depth(8)
             if self.parent.variables['image'] is not None:
-                self.top_left.set_image_from_array(self.parent.variables['image'])
-                self.bot_left.set_image(self.parent.variables['image'])
+                self.top_left.set_image_from_array(self.manager.get_variables('image'))
+                self.bot_left.set_image(self.manager.get_variables('image'))
             self.bot_left.refresh_chart()
             # Signals
             self.top_right.color_mode_changed.connect(self.handle_color_mode_changed)
@@ -101,19 +101,19 @@ class BaslerController(TemplateController):
         """
         Initialize the camera.
         """
-        camera = self.parent.variables["camera"]
+        camera = self.get_variables("camera")
         # Check if a camera is already connected
         if camera is None:
             # Init Camera
-            self.parent.variables["camera"] = BaslerCamera()
-            self.camera_connected = self.parent.variables["camera"].find_first_camera()
+            self.set_variables("camera", BaslerCamera())
+            self.camera_connected = self.get_variables("camera").find_first_camera()
             if self.camera_connected is False:
-                self.parent.variables["camera"] = None
+                self.set_variables("camera", None)
             else:
-                camera = self.parent.variables["camera"]
-                self.parent.variables["first_connexion"] = 'Yes'
+                camera = self.get_variables("camera")
+                self.set_variables("first_connexion", 'Yes')
                 # Initial parameters
-                camera_ini_file = self.parent.parent.config.get('camera_ini')
+                camera_ini_file = self.get_config('camera_ini')
                 if camera_ini_file is not None:
                     if camera_ini_file.startswith('.'):
                         base_path = Path(lensepy_app.__file__).parent
@@ -124,23 +124,23 @@ class BaslerController(TemplateController):
                     if os.path.isfile(file_path):
                         camera.init_camera_parameters(file_path)
                 default_fps = camera.get_parameter("BslResultingAcquisitionFrameRate")
-                self.parent.variables["disp_fps"] = default_fps
+                self.set_variables("disp_fps", default_fps)
                 init_exposure = camera.get_parameter("ExposureTime")
                 camera.set_parameter("ExposureTime", init_exposure)
                 print(f'Init CAMERA EXPO - {init_exposure}')
                 # ROI management
                 x0, y0, x1, y1 = self._get_max_coords()
                 self.camera_range = [x0, y0, x1, y1]
-                self.parent.variables["roi_coords"] = self.camera_range
+                self.set_variables("roi_coords", self.camera_range)
         else:
             self.camera_connected = True
-            self.parent.variables["first_connexion"] = 'No'
+            self.set_variables("first_connexion", 'No')
             x0, y0, x1, y1 = self._get_max_coords()
             self.camera_range = [x0, y0, x1, y1]
 
     def set_color_mode(self):
         # Get color mode list
-        colormode_get = self.parent.xml_app.get_sub_parameter('camera','colormode')
+        colormode_get = self.manager.xml_app.get_sub_parameter('camera','colormode')
         colormode_get = colormode_get.split(',')
         for colormode in colormode_get:
             colormode_v = colormode.split(':')
@@ -148,7 +148,7 @@ class BaslerController(TemplateController):
             self.colormode_bits_depth.append(int(colormode_v[1]))
 
     def set_max_exposure_time(self):
-        exposuretime_get = self.parent.xml_app.get_sub_parameter('camera', 'exposuretime')
+        exposuretime_get = self.manager.xml_app.get_sub_parameter('camera', 'exposuretime')
         print(f'Max Expo = {exposuretime_get}')
         self.bot_right.set_max_exposure_time(exposuretime_get)
 
@@ -391,9 +391,9 @@ class BaslerController(TemplateController):
         self.start_live()
 
     def _get_max_coords(self):
-        max_width = self.parent.xml_app.get_sub_parameter('camera', 'maxwidth')
-        max_height = self.parent.xml_app.get_sub_parameter('camera', 'maxheight')
-        offset = self.parent.xml_app.get_sub_parameter('camera', 'offset')
+        max_width = self.manager.xml_app.get_sub_parameter('camera', 'maxwidth')
+        max_height = self.manager.xml_app.get_sub_parameter('camera', 'maxheight')
+        offset = self.manager.xml_app.get_sub_parameter('camera', 'offset')
         x0, y0 = int(offset), int(offset)
         x1, y1 = int(max_width)+x0, int(max_height)+y0
         return x0, y0, x1, y1

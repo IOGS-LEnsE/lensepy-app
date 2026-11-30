@@ -11,7 +11,7 @@ from lensepy_app.widgets import make_hline, HistoStatsWidget
 from lensepy_app.appli._app.template_controller import TemplateController, ImageLive
 from lensepy_app.widgets import XYMultiChartWidget, ImageDisplayWithPoints
 from lensepy_app.modules.camera.time_camera.time_camera_views import TimeOptionsWidget, MultiHistoWidget
-from lensepy.utils import process_hist_from_array, save_hist, rgb255_to_float
+from lensepy.utils.images import process_hist_from_array, save_hist, rgb255_to_float
 
 NUMBER_OF_POINTS = 4
 DISPLAY_NB_OF_PTS = 50
