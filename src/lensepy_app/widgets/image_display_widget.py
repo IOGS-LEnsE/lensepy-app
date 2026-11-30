@@ -123,6 +123,21 @@ class ImageDisplayWidget(ModuleWidget):
         """Définit la profondeur de bits des pixels."""
         self.bits_depth = value_depth
 
+    def set_background(self, bg_color: str):
+        """
+        Modifie dynamiquement la couleur de fond du widget.
+
+        Args:
+            bg_color: Couleur acceptée par QColor
+                      (ex: 'white', 'black', '#202020', 'gray').
+        """
+        color = QColor(bg_color)
+        if not color.isValid():
+            raise ValueError(f"Invalid background color: {bg_color}")
+        brush = QBrush(color)
+        self.scene.setBackgroundBrush(brush)
+        self.view.setBackgroundBrush(brush)
+
     # ------------------------------------------------------------------
     # Internal utilities
     # ------------------------------------------------------------------

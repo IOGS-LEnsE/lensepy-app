@@ -32,14 +32,10 @@ class BaslerController(TemplateController):
         self.init_camera()
         # Widgets
         self.top_left = RectangleDisplayWidget(self)
-        self.bot_left = HistogramWidget(self)
+        self.bot_left = HistoStatsWidget(self)
         self.top_right = CameraInfosWidget(self)
         self.bot_right = CameraParamsWidget(self)
         # Widgets setup and signals
-        self.bot_left.set_labels(translate('histo_xlabel'), translate('histo_ylabel'))
-        self.top_left.set_enabled(True)
-        theme = self.manager.get_config('global_theme')
-        self.bot_left.set_background(GAUGE_BG[theme])
         self.top_left.rectangle_changed.connect(self.handle_rect_changed)
         self.top_right.roi_changed.connect(self.handle_rect_changed)
         self.top_right.roi_centered.connect(self.handle_roi_centered)
@@ -72,7 +68,11 @@ class BaslerController(TemplateController):
             self.top_right.label_color_mode.set_values(self.colormode)
             self.update_color_mode()
             # Setup widgets
-            self.bot_left.set_background('white')
+            self.bot_left.set_labels(translate('histo_xlabel'), translate('histo_ylabel'))
+            self.top_left.set_enabled(True)
+            theme = self.manager.get_config('global_theme')
+            self.top_left.set_background(GAUGE_BG[theme])
+            self.bot_left.set_background(GAUGE_BG[theme])
             self.top_right.update_infos()
             # Init widgets
             if self.get_variables('bits_depth') is not None:
@@ -83,7 +83,7 @@ class BaslerController(TemplateController):
             if self.get_variables('image') is not None:
                 self.top_left.set_image_from_array(self.get_variables('image'))
                 self.bot_left.set_image(self.get_variables('image'))
-            self.bot_left.refresh_chart()
+
             # Signals
             self.top_right.color_mode_changed.connect(self.handle_color_mode_changed)
             self.bot_right.exposure_time_changed.connect(self.handle_exposure_time_changed)
@@ -221,7 +221,7 @@ class BaslerController(TemplateController):
         # Update Image
         self.top_left.set_image_from_array(image)
         # Update Histo
-        self.bot_left.set_image(image, checked=False)
+        self.bot_left.set_image(image)
         # Store new image.
         self.set_variables('image', image.copy())
 

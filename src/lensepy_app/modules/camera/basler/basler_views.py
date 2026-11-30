@@ -334,7 +334,6 @@ class LineEditWidget(ModuleWidget):
         self.line_edit = QLineEdit()
         self.line_edit.setText(value)
         self.line_edit.setStyleSheet(STYLE_H3[self.global_theme][self.global_mode])
-        print(f'STYLE = {self.global_theme}')
         self.line_edit.editingFinished.connect(lambda: self.edit_changed.emit(self.line_edit.text()))
         layout.addWidget(self.line_edit, 2)
 

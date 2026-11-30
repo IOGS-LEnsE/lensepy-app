@@ -22,7 +22,7 @@ class TimeCameraController(TemplateController):
     def __init__(self, parent=None):
         super().__init__(parent)
         # Attributes initialization
-        self.img_dir = self._get_image_dir(self.parent.parent.config['img_dir'])
+        self.img_dir = self._get_image_dir(self.get_config('img_dir'))
         self.thread = None
         self.worker = None
 

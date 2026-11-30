@@ -5,7 +5,8 @@ import numpy as np
 from PyQt6.QtCore import QThread
 
 from lensepy import translate
-from lensepy.css import *
+from lensepy_app import *
+from lensepy_app.css import *
 from lensepy_app.appli._app.template_controller import TemplateController, ImageLive
 from lensepy_app.widgets import ImageDisplayWithCrosshair, XYMultiChartWidget, HistoStatsWidget
 from lensepy_app.modules.camera.spatial_camera.spatial_camera_views import HistoSaveWidget
@@ -30,7 +31,10 @@ class SpatialCameraController(TemplateController):
         self.bot_left = HistoStatsWidget(self)
         self.bot_right = HistoSaveWidget(self)
         self.top_right = XYMultiChartWidget(allow_point_selection=False, parent=self)
-        self.bot_left.set_background('white')
+        theme = self.manager.get_config('global_theme')
+        self.top_left.set_background(GAUGE_BG[theme])
+        self.bot_left.set_background(GAUGE_BG[theme])
+        self.top_right.set_background(GAUGE_BG[theme])
         # Bits depth
         bits_depth = int(self.get_variables('bits_depth'))
         self.top_left.set_bits_depth(bits_depth)
@@ -101,7 +105,9 @@ class SpatialCameraController(TemplateController):
         if self.contrast_enabled:
             bits_depth = int(self.get_variables('bits_depth'))
             # new_image = np.log10(image + 0.01)
-            max_image = np.max(image)
+            mean_image = np.mean(image)
+            avg_image = np.std(image)
+            max_image = 2*mean_image + 5*avg_image
             image_out = (image / max_image * (2**bits_depth - 1)).astype(np.uint16)
         else:
             image_out = image
@@ -118,7 +124,9 @@ class SpatialCameraController(TemplateController):
         :param x: X coordinate.
         :param y: Y coordinate.
         """
-        self.bot_right.save_slice_button.setStyleSheet(unactived_button)
+        theme = self.manager.get_config('global_theme')
+        mode = self.manager.get_config('global_mode')
+        self.bot_right.save_slice_button.setStyleSheet(INACTIVATED_BUTTON[theme][mode])
         self.bot_right.save_slice_button.setEnabled(True)
         self.x_cross = x
         self.y_cross = y
@@ -130,7 +138,7 @@ class SpatialCameraController(TemplateController):
         """
         Action performed when the color mode changed.
         """
-        camera = self.parent.variables["camera"]
+        camera = self.get_variables("camera")
         if camera is not None:
             # Stop live safely
             self.stop_live()
@@ -148,7 +156,7 @@ class SpatialCameraController(TemplateController):
         """
         Action performed when the black level changed.
         """
-        camera = self.parent.variables["camera"]
+        camera = self.get_variables("camera")
         if camera is not None:
             # Stop live safely
             self.stop_live()
