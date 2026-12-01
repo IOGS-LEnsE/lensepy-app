@@ -28,15 +28,6 @@ class ZygoAberrationsController(TemplateController):
         self.psf_processing = False
         self.psf_processed = False
         self.psf_update_pending = False
-        '''
-        TO DELETE
-        file_path = '../lensepy-data/optics/zygo/test3.mat'
-        data_set = DataSet()
-        data_set.load_images_set_from_file(file_path)
-        data_set.load_masks_from_file(file_path)
-        self.manager.variables['dataset'] = data_set
-        END DELETE
-        '''
 
         self.nb_coeff = nb_coeff
         self.data_set : DataSet = self.get_variables('dataset')
@@ -633,15 +624,20 @@ class ProcessPSFWorker(Worker):
                 ## PROCESS PSF
                 self.psf_model = PSFModel(wavefront=surface, mask=mask)
                 self.psf, self.psf_perfect, self.center_x, self.pad_factor = (
-                    self.psf_model.get_psf(normalized=True,
-                                           pad_factor=self.pad_factor))
-                return
+                    self.psf_model.get_psf_new(normalized=True,
+                                            pad_factor=self.pad_factor))
             case 2:
+                pass
+                '''
                 ## PROCESS FTM
                 self.ftm, self.ftm_perfect = self.psf_model.get_ftm(normalized=True)
 
                 self.strehl_ratio = self.psf_model.get_strehl_ratio()
                 # line_slice = self.center_x // self.pad_factor
+                '''
             case 3:
+                pass
+                '''
                 ## PROCESS CIRCLED ENERGY - TO DO
                 self.circled_energy = self.psf_model.get_circled_energy()
+                '''
