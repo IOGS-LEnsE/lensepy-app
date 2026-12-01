@@ -249,8 +249,6 @@ class ZygoAberrationsController(TemplateController):
         image_radius = wavelength * f_number * pupil_ratio
         x_ax_surface = np.linspace(-N_size // 2, N_size // 2 - 1, N_size) * image_radius * 1e6  # um
 
-        # FOR FTM / CHANGE X AXIS !!
-        # FOR FTM / CHANGE X AXIS !!
 
         # Process depending on top/bot and data to display
         if value == translate('psf_and_slice'):
@@ -626,18 +624,14 @@ class ProcessPSFWorker(Worker):
                 self.psf, self.psf_perfect, self.center_x, self.pad_factor = (
                     self.psf_model.get_psf_new(normalized=True,
                                             pad_factor=self.pad_factor))
+                return
             case 2:
-                pass
-                '''
                 ## PROCESS FTM
                 self.ftm, self.ftm_perfect = self.psf_model.get_ftm(normalized=True)
-
                 self.strehl_ratio = self.psf_model.get_strehl_ratio()
                 # line_slice = self.center_x // self.pad_factor
-                '''
+                return
             case 3:
-                pass
-                '''
                 ## PROCESS CIRCLED ENERGY - TO DO
                 self.circled_energy = self.psf_model.get_circled_energy()
-                '''
+                return

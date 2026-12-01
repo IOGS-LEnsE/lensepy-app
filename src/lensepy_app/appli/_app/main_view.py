@@ -207,7 +207,6 @@ class MainWindow(QMainWindow):
 
 
     def closeEvent(self, event):
-
         controller = self.manager.controller
         if controller is not None:
             cleanup = getattr(controller, "cleanup", None)
