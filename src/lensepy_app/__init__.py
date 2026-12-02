@@ -13,6 +13,6 @@ __all__ = [
 ]
 
 
-version = '1.1.7'
+version = '1.2.1'
 print('LEnsE Applications package (v.'+version+') / lensepy-app')
 

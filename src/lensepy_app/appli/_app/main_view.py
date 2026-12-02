@@ -55,7 +55,7 @@ class MainWindow(QMainWindow):
         self.bot_right_container = QWidget()
         self.bot_zernike_container = QWidget()
 
-        self.update_containers()
+        #self.update_containers()
 
         self.main_layout = QHBoxLayout()
         self.main_layout.addWidget(self.menu_container, 1)  # 1/7
@@ -155,21 +155,25 @@ class MainWindow(QMainWindow):
 
     def update_containers(self):
         """Ajoute les widgets aux positions correctes du layout"""
+        mode = self.manager.xml_module.get_parameter_xml('display')
         if self.top_left_container:
             self.right_layout.addWidget(self.top_left_container, 0, 0)
-        if self.top_right_container:
+        if mode == 'ZERNIKE':
+            if self.top_right_container:
+                self.right_layout.addWidget(self.top_right_container, 0, 1, 2, 1)
+        else:
             self.right_layout.addWidget(self.top_right_container, 0, 1)
+            if self.bot_right_container:
+                self.right_layout.addWidget(self.bot_right_container, 1, 1)
         if self.bot_left_container:
             self.right_layout.addWidget(self.bot_left_container, 1, 0)
-        if self.bot_right_container:
-            self.right_layout.addWidget(self.bot_right_container, 1, 1)
         if self.bot_zernike_container:
             self.right_layout.addWidget(self.bot_zernike_container, 2, 0, 1, 2)
 
     def update_general_display(self):
         self.general_mode = self.manager.get_config('global_mode')
         if self.general_mode == 'CLASSIC':
-            self.main_layout.setStretch(1, 6)  # 6/7
+            self.main_layout.setStretch(1, 8)  # 8/9
         elif self.general_mode == 'LITE':
             self.main_layout.setStretch(1, 10)  # 10/11
         else:
@@ -195,7 +199,6 @@ class MainWindow(QMainWindow):
         self.right_layout.setColumnStretch(1, 1)
         self.right_layout.setRowStretch(0, 1)
         self.right_layout.setRowStretch(1, 0)
-
 
     def set_mode_zernike(self):
         """Disposition 1 - 0 sur hauteur et 2/7 - 4/7 sur largeur"""

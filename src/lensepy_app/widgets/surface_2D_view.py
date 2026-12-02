@@ -51,7 +51,7 @@ class Surface2DView(ModuleWidget):
         """
         super().__init__(parent=parent)
         # Data
-        self.array_2D = np.random.rand(20, 20)
+        self.array_2D = np.zeros((20,20))
         self.title = title
         self.adapt_size = adapt_size
         self.z_axis_label = ''
@@ -65,7 +65,7 @@ class Surface2DView(ModuleWidget):
         self.plot.invertY(True)
         self.color_bar = None
         layout.addWidget(self.plot)
-        self.plot.setTitle(self.title, color="b", size=f"{self.adapt_size}pt")
+        self.plot.setTitle(self.title, color=IMAGE_TEXT[self.global_theme], size=f"{self.adapt_size}pt")
 
         # Graphic area for image
         self.imv = pg.ImageItem(image=self.array_2D)
@@ -80,7 +80,7 @@ class Surface2DView(ModuleWidget):
 
     def set_title(self, title:str):
         self.title = title
-        self.plot.setTitle(self.title, color="b", size=f"{self.adapt_size}pt")
+        self.plot.setTitle(self.title, color=IMAGE_TEXT[self.global_theme], size=f"{self.adapt_size}pt")
 
     def set_array2(self, array: np.ndarray):
         """

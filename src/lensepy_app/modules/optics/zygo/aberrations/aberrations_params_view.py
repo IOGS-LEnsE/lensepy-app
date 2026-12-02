@@ -30,7 +30,7 @@ class ParamsView(ModuleWidget):
         self.phase = None
         self.size_phase = 0
         self.padding_value = ['2', '4', '8', '16', '32']
-        self.padding_selection = 2
+        self.padding_selection = 4
         self.changing_request = False
 
         layout = QVBoxLayout()

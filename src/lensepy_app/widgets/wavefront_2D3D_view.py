@@ -38,13 +38,14 @@ class _WavefrontBase(ModuleWidget):
 
     def __init__(self, title, parent=None, colormap="viridis", subsample=1,
                  subsample_method="moyenne", disp_cmap=True,
-                 disp_pvrms=False):
+                 disp_pvrms=False, label_z=''):
         super().__init__(parent=parent)
         self._cmap_name = colormap
         self._k = max(1, int(subsample))
         self._methode = subsample_method
         self._disp_cmap = disp_cmap
         self.disp_pvrms = disp_pvrms
+        self.label_z = label_z
         # Title
         self.title = title
         self._title_label = QtWidgets.QLabel(self.title)
@@ -408,7 +409,7 @@ class Wavefront2D(_WavefrontBase):
         self.plot.addItem(self.img)
 
         self.cbar = pg.ColorBarItem(values=(0, 1), interactive=False,
-                                    label="Front d'onde (λ)")
+                                    label=self.label_z)
         self.cbar.setImageItem(self.img, insert_in=self.plot)
 
         lay = QtWidgets.QVBoxLayout(self)

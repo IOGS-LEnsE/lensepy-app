@@ -28,32 +28,32 @@ BLACK = '#FFFFFF'
 # ------
 STYLE_H1 = {
     'WHITE': {
-        'CLASSIC': f"font-size:18px; padding:0px; color:{BLUE_IOGS};font-weight: bold;",
-        'LITE': f"font-size:14px; padding:0px; color:{BLUE_IOGS};font-weight: bold;"
+        'CLASSIC': f"font-size:20px; padding:0px; color:{BLUE_IOGS};font-weight: bold;",
+        'LITE': f"font-size:16px; padding:0px; color:{BLUE_IOGS};font-weight: bold;"
     },
     'BLACK':{
-        'CLASSIC': f"font-size:18px; padding:0px; color:{ORANGE_IOGS};font-weight: bold;",
-        'LITE': f"font-size:14px; padding:0px; color:{ORANGE_IOGS};font-weight: bold;"
+        'CLASSIC': f"font-size:20px; padding:0px; color:{ORANGE_IOGS};font-weight: bold;",
+        'LITE': f"font-size:16px; padding:0px; color:{ORANGE_IOGS};font-weight: bold;"
     }
 }
 STYLE_H2 = {
     'WHITE': {
-        'CLASSIC': f"font-size:16px; padding:0px; color:{BLUE_IOGS}; font-weight: bold;",
-        'LITE': f"font-size:12px; padding:0px; color:{BLUE_IOGS};font-weight: bold;"
+        'CLASSIC': f"font-size:18px; padding:0px; color:{BLUE_IOGS}; font-weight: bold;",
+        'LITE': f"font-size:14px; padding:0px; color:{BLUE_IOGS};font-weight: bold;"
     },
     'BLACK': {
-        'CLASSIC': f"font-size:16px; padding:0px; color:white; font-weight: bold; background-color:black;",
-        'LITE': f"font-size:12px; padding:0px; color:white;font-weight: bold; background-color:black;"
+        'CLASSIC': f"font-size:18px; padding:0px; color:white; font-weight: bold; background-color:black;",
+        'LITE': f"font-size:14px; padding:0px; color:white;font-weight: bold; background-color:black;"
     }
 }
 STYLE_H3 = {
     'WHITE': {
-        'CLASSIC': f"font-size:14px; padding:0px; color:{BLUE_IOGS};",
-        'LITE': f"font-size:10px; padding:0px; color:{BLUE_IOGS};"
+        'CLASSIC': f"font-size:16px; padding:0px; color:{BLUE_IOGS};",
+        'LITE': f"font-size:12px; padding:0px; color:{BLUE_IOGS};"
     },
     'BLACK': {
-        'CLASSIC': f"font-size:14px; padding:0px; color:white; background-color:black;",
-        'LITE': f"font-size:10px; padding:0px; color:white; background-color:black;"
+        'CLASSIC': f"font-size:16px; padding:0px; color:white; background-color:black;",
+        'LITE': f"font-size:12px; padding:0px; color:white; background-color:black;"
     }
 }
 NO_STYLE = {

@@ -6,5 +6,5 @@ images_menu;Gestion Images
 masks_menu;Gestion Masques
 maskslite_menu;Gestion Masques
 interfer_control_menu;Analyses / Figures
-aberrations_menu;Aberrations (Zernike)
+aberrations_menu;Analyse Front d’Onde
 simulation_menu;Simulation (Zernike)

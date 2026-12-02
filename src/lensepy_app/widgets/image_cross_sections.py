@@ -29,7 +29,6 @@ class ImageCrossSections(ModuleWidget):
 
     def __init__(self, data=None, cmap="viridis", parent=None, title=''):
         super().__init__(parent=parent)
-
         self.data = None
         self.title = title
 
@@ -142,7 +141,7 @@ class ImageCrossSections(ModuleWidget):
         except Exception:
             raise ValueError(f"Colormap inconnue : {cmap}")
 
-    def set_data(self, data):
+    def set_data(self, data, max=False):
         """Update data to display."""
         data = np.asarray(data)
         if data.ndim != 2:
@@ -151,8 +150,12 @@ class ImageCrossSections(ModuleWidget):
         self.ny, self.nx = data.shape
 
         # Image center
-        self.x_index = self.nx // 2
-        self.y_index = self.ny // 2
+        if max:
+            # Find max in the image
+            self.y_index, self.x_index = np.unravel_index(np.argmax(data), data.shape)
+        else:
+            self.x_index = self.nx // 2
+            self.y_index = self.ny // 2
 
         self.image_item.setImage(self.data, autoLevels=True)
         self.image_item.setLookupTable(

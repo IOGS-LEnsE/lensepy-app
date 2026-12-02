@@ -163,7 +163,7 @@ class CoefficientsView(ModuleWidget):
         self.slider_widget.setLayout(self.slider_layout)
 
         # Position of objects
-        layout.addWidget(results_widget)
+        #layout.addWidget(results_widget)
         layout.addWidget(make_vline())
         layout.addWidget(options_widget)
         layout.addWidget(make_vline())

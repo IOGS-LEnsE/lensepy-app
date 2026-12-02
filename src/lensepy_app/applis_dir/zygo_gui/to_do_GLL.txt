@@ -1,0 +1,47 @@
+À faire rapidement
+==================
+	Revoir tous les axes (avec nouveau calcul PSF/FTM)
+	Affichage global
+	     Logo  || Interfero   Surface 2D/3D   ||
+	     ------||-----------------------------||  Graphe principal
+	     Menu  || Second graph                ||
+	     ------||-----------------------------||----------------------
+	     Opt.  ||  Zernike Coeff & Results
+
+Verif IOGS ?
+	Revoir les affichages des menus (fond blanc)
+	Écrire plus gros les textes
+
+À faire prochainement
+=====================
+	Ajouter les lignes de niveau sur les figures de front d’onde
+	Afficher séparément la longueur d’onde, le nombre d’ouverture et l’unité choisie – doit rester toujours visible
+	Choisir l’affichage 2D ou 3D plutôt que d’avoir les 2 tout le temps
+	Avoir la possibilité d’afficher un profil de la surface d’onde (X, Y)
+	Recentrer le masque et changer son rayon après l’avoir défini
+	Calcul des aberrations de Seidel – 3ème ordre
+SA3 = 6√5 C_8-30√7 C_15
+CMA3 = 3√8 √(C_6^2+C_7^2 ) – angle =arctan⁡〖C_7/C_6 〗
+AST3 = √6 √(C_4^2+C_5^2 ) -- – angle =arctan⁡〖C_5/C_4 〗
+SA5=20√7 C_15
+	Limiter les menus des fenêtres graphiques
+
+À envisager plus tard
+=====================
+	Réglage auto du temps d’exposition
+	Barre de progression dans ‘Lancer l’acquisition’ et 'Analyse Front d'ondes'
+	Échelle de l’énergie encerclée  même choix par défaut que celui de la PSF
+	Ajouter des curseurs sur les graphiques (profils PSF, énergie encerclée et FTM)
+
+
+=====================
+=====================
+=====================
+=====================
+
+[Done]
+	Profils de la PSF à partir du max de la tache
+	Réduire le temps de calcul en réduisant le nbr de pts utilisés pour les calculs de PSF/FTM
+	Changer le titre du bouton ‘Aberrations’ Analyse du front d’onde
+	Afficher Crop interferomètre
+	Légende des figures d’interférogramme

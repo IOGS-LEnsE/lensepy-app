@@ -41,3 +41,8 @@ analysis_phase_ok;Données chargées ... OK
 analysis_auto_mask_ok_ok;Auto masque ... OK
 analysis_surface_ok;Phase-shift ... OK
 analysis_zernike_ok;Zernike ... OK
+x_axis_in_freq;Axe en um-1
+y_axis_norm;Valeurs normalisées
+x_axis_in_um;Axe en um
+inter_intensity;Intensité (arbitraire)
+phase_z_label;Front d'onde (λ)

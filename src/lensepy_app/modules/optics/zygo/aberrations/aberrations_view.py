@@ -10,9 +10,11 @@ from lensepy import translate
 from lensepy_app import *
 from lensepy_app.appli import *
 from lensepy_app.widgets import Surface2DView
+from lensepy_app.widgets import Wavefront2D, Wavefront3D
 from lensepy_app.widgets.objects import *
+from lensepy_app.widgets.image_cross_sections import *
 from PyQt6.QtWidgets import (
-    QLabel, QHBoxLayout, QWidget,
+    QLabel, QHBoxLayout, QWidget, QCheckBox,
     QVBoxLayout, QApplication
 )
 from PyQt6.QtCore import pyqtSignal
@@ -82,32 +84,28 @@ class PSFInProgressView(ModuleWidget):
 
 class SurfaceOptionsView(ModuleWidget):
 
-    selection_changed = pyqtSignal(str, str)
+    tilt_changed = pyqtSignal(bool)
+    focus_changed = pyqtSignal(bool)
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, colormap='plasma'):
         super().__init__(parent=parent)
+        main_layout = QHBoxLayout()
+        self.setLayout(main_layout)
 
-        layout = QHBoxLayout()
-        self.setLayout(layout)
+        self.surface = Wavefront2D(translate('unwrapped_2D_surface'),
+                                   parent=self.controller, colormap=colormap,
+                                   label_z=translate('phase_z_label'))
+        self.interfero = Wavefront2D(translate('interferogram'),
+                                     parent=self.controller, colormap='gray',
+                                     label_z=translate('inter_intensity'))
+        main_layout.addWidget(self.interfero, 1)
+        main_layout.addWidget(self.surface, 1)
 
-        self.surface = Surface2DView(translate('interferogram'),
-                                     colormap_2D='gray', parent=self.controller)
-        self.options = OptionsView(parent=self.controller)
-
-        layout.addWidget(self.surface, 4)
-        layout.addWidget(self.options, 1)
-
-        # Signals
-        self.options.selection_changed.connect(self.handle_selection_changed)
+    def set_interfero(self, interfero):
+        self.interfero.set_data(interfero)
 
     def set_surface(self, surface):
-        self.surface.set_array(surface)
-
-    def set_visible(self, step, value=True):
-        self.options.set_visible(step, value)
-
-    def handle_selection_changed(self, index, value):
-        self.selection_changed.emit(index, value)
+        self.surface.set_data(surface)
 
 
 class OptionsView(ModuleWidget):
@@ -170,41 +168,32 @@ class OptionsView(ModuleWidget):
             self.selection_changed.emit('bot', value)
 
 
-class TwoChartWidget(ModuleWidget):
-    def __init__(self, parent=None):
+class MainGraphView(ModuleWidget):
+
+    def __init__(self, parent=None, colormap='plasma'):
         super().__init__(parent=parent)
-        self.chart_1 = XYChartWidget()
-        self.chart_2 = XYChartWidget()
+
         layout = QVBoxLayout()
-        layout.addWidget(self.chart_1)
-        layout.addWidget(self.chart_2)
         self.setLayout(layout)
 
-    def set_background(self, color):
-        self.chart_1.set_background(color)
-        self.chart_2.set_background(color)
+        # Main objects
+        self.main_chart = ImageCrossSections(parent=self.controller, cmap=colormap)
+        # Parameters zone
+        self.parameters_widget = QWidget()
+        self.parameters_layout = QHBoxLayout()
+        self.parameters_widget.setLayout(self.parameters_layout)
+        display_options_values_tr = [translate(x)
+                                     for x in display_options_values]
 
-    def set_data1(self, x_axis, y_axis, x_label: str = '', y_label: str = ''):
-        self.chart_1.set_data(x_axis, y_axis, x_label, y_label)
+        self.chart_combo = ComboBoxBloc(translate('top_right_option'),
+                                             display_options_values_tr,
+                                             parent=self.controller,
+                                             default=False,
+                                             vertical=True)
+        self.parameters_layout.addWidget(self.chart_combo)
 
-    def set_legend1(self, y_legend, x=0, y=0):
-        self.chart_1.set_legend(y_legend, x, y)
-
-    def set_legend2(self, y_legend, x=0, y=0):
-        self.chart_2.set_legend(y_legend, x, y)
-
-    def set_data2(self, x_axis, y_axis, x_label: str = '', y_label: str = ''):
-        self.chart_2.set_data(x_axis, y_axis, x_label, y_label)
-
-    def set_title1(self, title):
-        self.chart_1.set_title(title)
-
-    def set_title2(self, title):
-        self.chart_2.set_title(title)
-
-    def refresh_chart(self):
-        self.chart_1.refresh_chart()
-        self.chart_2.refresh_chart()
+        layout.addWidget(self.parameters_widget, 1)
+        #layout.addWidget(self.main_chart, 7)
 
 
 class AberrationsView(ModuleWidget):

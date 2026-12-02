@@ -8,9 +8,10 @@ from lensepy_app.modules.optics.zygo.aberrations.aberrations_view import *
 from lensepy_app.modules.optics.zygo.aberrations.aberrations_coeff_view import *
 from lensepy_app.modules.optics.zygo.aberrations.aberrations_surface_view import *
 from lensepy.utils.images import zoom_image_square, crop_square_radius
+from lensepy.images.conversion import find_mask_limits, crop_images
 from lensepy_app.modules.optics.zygo.aberrations.aberrations_params_view import ParamsView
-from lensepy_app.widgets.image_cross_sections import *
 from .aberrations_models import *
+from .aberrations_view import MainGraphView
 from lensepy_app import *
 
 
@@ -28,6 +29,18 @@ class ZygoAberrationsController(TemplateController):
         self.psf_processing = False
         self.psf_processed = False
         self.psf_update_pending = False
+
+        '''
+        TO DELETE
+        '''
+        file_path = '../lensepy-data/optics/zygo/test3.mat'
+        data_set = DataSet()
+        data_set.load_images_set_from_file(file_path)
+        data_set.load_masks_from_file(file_path)
+        self.manager.variables['dataset'] = data_set
+        '''
+        END DELETE
+        '''
 
         self.nb_coeff = nb_coeff
         self.data_set : DataSet = self.get_variables('dataset')
@@ -156,7 +169,8 @@ class ZygoAberrationsController(TemplateController):
         self.top_left.update_text(step)
 
     def update_progress_psf(self, step):
-        self.top_left.set_visible(step, value=False)
+        pass
+        #self.top_left.set_visible(step, value=False)
 
     def display_results(self, results, first=True):
         self.manager.variables['phase_results'] = results
@@ -167,18 +181,19 @@ class ZygoAberrationsController(TemplateController):
         if first:
             self.top_left.deleteLater()
             self._replace_top_left_widget(SurfaceOptionsView(parent=self))
+            self._replace_bot_left_widget(QWidget())
+            '''
             self._replace_bot_left_widget(Surface2D3DView(
                 translate('unwrapped_surface'), parent=self,
                 colormap=self.colormap_2D))
+            '''
             self._replace_bot_right_widget(QWidget())
             self._replace_top_right_widget(QWidget())
             self._replace_zernike_widget(CoefficientsView(parent=self, number=self.nb_coeff))
             self.update()
         else:
             self.top_left = SurfaceOptionsView(parent=self)
-            self.bot_left = Surface2D3DView(translate('unwrapped_surface'),
-                                            parent=self,
-                                            colormap=self.colormap_2D)
+            self.bot_left = QWidget()
             self.bot_zernike = CoefficientsView(parent=self, number=self.nb_coeff)
             self.update()
 
@@ -188,20 +203,25 @@ class ZygoAberrationsController(TemplateController):
         self.bot_zernike.focus_changed.connect(self.handle_focus_changed)
         self.bot_zernike.params_windowed.connect(self.handle_params_windowed)
         self.bot_zernike.coeffs_windowed.connect(self.handle_coeffs_windowed)
-        self.top_left.selection_changed.connect(self.handle_right_selection_changed)
         self.bot_zernike.correction_changed.connect(self.handle_correction_changed)
 
         ## Interferogram
         image1 = self.data_set.get_image_from_set(1, 1)
         mask = self.data_set.get_global_mask()  # TO CHANGE WITH AUTO MASK
-        self.top_left.set_surface(image1 * mask)
+        top_left, bottom_right = find_mask_limits(mask)
+        height, width = bottom_right[1] - top_left[1], bottom_right[0] - top_left[0]
+        pos_x, pos_y = top_left[1], top_left[0]
+        image1_crop = crop_images([image1], (height, width), (pos_x, pos_y))[0]
+        mask_crop = crop_images([mask], (height, width), (pos_x, pos_y))[0]
+        self.top_left.set_interfero(image1_crop * mask_crop)
 
         # Process correction - new wavefront
         self._process_correction_coeff()
         # Display wavefront
-        self.bot_left.set_surface(self.wavefront_disp)
+        #self.bot_left.set_surface(self.wavefront_disp)
+        self.top_left.set_surface(self.wavefront_disp)
         pv, rms = process_statistics_surface(self.wavefront_disp)
-        self.bot_zernike.set_pv_rms(pv, rms, units=LAMBDA)
+        # self.bot_zernike.set_pv_rms(pv, rms, units=LAMBDA)
 
         ## Zernike Coefficients
         coeffs = self.zernike_coeffs.get_coeffs()
@@ -211,20 +231,20 @@ class ZygoAberrationsController(TemplateController):
         self.psf_processing = False
         self.manager.variables['psf_results'] = results
         ## Display
-        self.processing(False)
-        self._replace_top_right_widget(ImageCrossSections(parent=self, cmap='gray'))
+        #self.processing(False)
+        self._replace_top_right_widget(MainGraphView(parent=self))
         self.handle_right_selection_changed('top', self.top_right_disp)
         self.handle_right_selection_changed('bot', self.bot_right_disp)
         self.bot_zernike.set_enabled(True)
         strehl_ratio = results['strehl']
-        self.bot_zernike.set_strehl(strehl_ratio)
+        #self.bot_zernike.set_strehl(strehl_ratio)
 
     def init_view(self):
         super().init_view()
 
     def processing(self, value=True):
         # BLOCK INTERFACE - Especially PSF/FTM display
-        self.top_left.set_visible(0, value=not value)
+        #self.top_left.set_visible(0, value=not value)
         self.bot_zernike.set_enabled(not value)
 
     def handle_right_selection_changed(self, index, value):
@@ -244,10 +264,35 @@ class ZygoAberrationsController(TemplateController):
         pad_factor = float(self.manager.variables['pad_factor'])
         f_number = float(self.manager.variables['f_number'])
         N_size = self.manager.variables['psf_results']['psf'].shape[0]
-        # Axis construction
-        pupil_ratio = 1
-        image_radius = wavelength * f_number * pupil_ratio
-        x_ax_surface = np.linspace(-N_size // 2, N_size // 2 - 1, N_size) * image_radius * 1e6  # um
+        # Axis construction for PSF
+        N_Phi = N_size / pad_factor # pupil diameter in pixel
+        '''From Matlab
+        Ne = 512;
+        %choix du zoom_psf
+        %1 : Ne = 512 N_Phi 256
+        %2 : Ne = 512 N_Phi 128
+        N_Phi= Ne/(2^zoom_psf);
+        Rapport_pupille_plan=Ne/N_Phi; %taille du cadre sur taille de la pupille
+        Lambda = 632.8*1E-6 %en mm
+        Rayon_image=Lambda*N_ouverture;
+        x_image = 1e3 * (Rayon_image / Rapport_pupille_plan) * (-Ne / 2:+Ne / 2-1); %axe
+        
+        Autre source
+        NA = f_number
+        # 1. Pas d'échantillonnage de la PSF
+        dx_um = lambda_um / (2 * NA * pad_factor)
+        dx_lambda = 1 / (2 * NA * pad_factor)
+        
+        # 2. Axes de la PSF
+        axis_psf_um = np.arange(-N_size//2, N_size//2) * dx_um
+        axis_psf_lambda = np.arange(-N_size//2, N_size//2) * dx_lambda
+        
+        # 3. Axes de la pupille / FTM (si on veut le diamètre physique)
+        # D_phys = (N_size / pad_factor) * delta_rho  # delta_rho vient de l'export Zygo
+        axis_ftm_um = np.linspace(-D_phys/2, D_phys/2, N_size)
+        '''
+        image_radius = wavelength * f_number
+        x_ax_surface = np.linspace(-N_size // 2, N_size // 2 - 1, N_size) * image_radius/pad_factor * 1e6  # um
 
 
         # Process depending on top/bot and data to display
@@ -258,7 +303,7 @@ class ZygoAberrationsController(TemplateController):
         elif value == translate('psf_log'):
             widget = self._display_psf_log(x_ax_surface)
         elif value == translate('psf_slice'):
-            widget = self._display_psf_slice(x_ax_surface)
+            widget = self._display_psf_slice(x_ax_surface, max=True)
         elif value == translate('ftm_and_slice'):
             # FOR FTM / CHANGE X AXIS !!
             widget = self._display_ftm_and_slice(x_ax_surface)
@@ -335,8 +380,8 @@ class ZygoAberrationsController(TemplateController):
         self._process_correction_coeff(coeffs)
         # Display Wavefront
         pv, rms = process_statistics_surface(self.wavefront_disp)
-        self.bot_left.set_surface(self.wavefront_disp)
-        self.bot_zernike.set_pv_rms(pv, rms, units=LAMBDA)
+        #self.bot_left.set_surface(self.wavefront_disp)
+        #self.bot_zernike.set_pv_rms(pv, rms, units=LAMBDA)
         # Process new PSF
         self.psf_update_pending = True
         self._start_psf_if_needed()
@@ -364,9 +409,9 @@ class ZygoAberrationsController(TemplateController):
         # Display
         widget = ImageCrossSections(parent=self, cmap=self.colormap_2D_psf,
                                     title=translate('psf_and_slice_title'))
-        widget.set_data(psf_c)
+        widget.set_data(psf_c, max=True)
         widget.set_x_axis(x_axis, label=translate('x_axis_in_um'))
-        widget.set_y_axis(x_axis)
+        widget.set_y_axis(x_axis, label=translate('x_axis_in_um'))
         return widget
 
     def _display_circled_energy(self, axis=None):
@@ -374,7 +419,7 @@ class ZygoAberrationsController(TemplateController):
 
         x_axis = np.linspace(0, len(circ_c)-1, len(circ_c))
         # Display
-        widget = XYChartWidget(parent=self, title=translate('psf_slice_title'))
+        widget = XYChartWidget(parent=self, title=translate('circled_energy_title'))
         theme = self.get_config('global_theme')
         widget.set_background(IMAGE_BG[theme])
         x_label = translate('x_axis_in_um')
@@ -385,7 +430,7 @@ class ZygoAberrationsController(TemplateController):
         widget.set_legend(legends)
         return widget
 
-    def _display_psf_slice(self, axis=None):
+    def _display_psf_slice(self, axis=None, max=False):
         psf = self.manager.variables['psf_results']['psf']
         psf_p = self.manager.variables['psf_results']['psf_perfect']
         # Zoom In ?
@@ -400,7 +445,13 @@ class ZygoAberrationsController(TemplateController):
             x_axis = axis[borne_x1:borne_x2]
         else:
             x_axis = np.linspace(0, N_size-1, N_size)
-        psf_c_line = psf_c[N_zoom//2, :]
+        # Find max of the image
+        if max:
+            # Find max in the image
+            y_max, x_max = np.unravel_index(np.argmax(psf_c), psf_c.shape)
+        else:
+            y_max = N_zoom//2
+        psf_c_line = psf_c[y_max, :]
         psf_p_line = psf_p[N_zoom//2, :]
         strehl_ratio = self.manager.variables['psf_results']['strehl']
         data = [strehl_ratio*psf_c_line, psf_p_line]
