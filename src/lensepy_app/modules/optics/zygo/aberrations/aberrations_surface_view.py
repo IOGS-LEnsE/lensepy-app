@@ -7,7 +7,9 @@ Creation : march/2025
 """
 import sys
 import numpy as np
+from PyQt6.QtCore import pyqtSignal
 from lensepy import translate
+from lensepy.utils.images import zoom_image_square, crop_square_radius
 from lensepy_app import *
 from lensepy_app.appli import *
 from lensepy_app.widgets import Wavefront2D, Wavefront3D, ViewLink
@@ -66,11 +68,17 @@ display_options_values = [
 ]
 
 class SecondResultsWidget(ModuleWidget):
+
+    selection_changed = pyqtSignal(int)
+
     def __init__(self, parent=None):
         super().__init__(parent=parent)
 
-        main_layout = QVBoxLayout()
-        self.setLayout(main_layout)
+        self.displayed_info = translate('results')
+
+        self.main_layout = QVBoxLayout()
+        self.setLayout(self.main_layout)
+
 
         # Chart selection
         display_options_values_tr = [translate(x)
@@ -79,19 +87,28 @@ class SecondResultsWidget(ModuleWidget):
                                              display_options_values_tr,
                                              parent=self.controller,
                                              default=False)
-        self.results_widget = QWidget()
+        self.chart_select_combo.setStyleSheet(STYLE_COMBOBOX[self.global_theme][self.global_mode])
+        self.results_widget = ResultsWidget(self.controller)
 
-        main_layout.addWidget(self.chart_select_combo)
-        main_layout.addWidget(self.results_widget)
-        main_layout.addStretch()
-
-        self.chart_select_combo.selection_changed.connect(self.handle_selection_changed)
+        self.main_layout.addWidget(self.chart_select_combo)
+        self.main_layout.addWidget(self.results_widget)
+        self.main_layout.addStretch()
+        # Signals
+        self.chart_select_combo.selection_idx_changed.connect(self.handle_selection_changed)
 
     def _replace_results_widget(self, new_widget):
+        # 1. Retirer l'ancien widget du layout
         if self.results_widget is not None and not sip.isdeleted(self.results_widget):
-            self.results_widget.deleteLater()
-        self.top_right = new_widget
-        self.repaint()
+            self.main_layout.removeWidget(self.results_widget)
+            self.results_widget.deleteLater()  # Libère la mémoire
+
+        # 2. Mettre à jour la référence
+        self.results_widget = new_widget
+
+        # 3. Ajouter le nouveau widget au layout
+        # On l'insère à l'index 1 pour qu'il soit toujours sous le ComboBox (index 0)
+        # et au-dessus du stretch (dernier index)
+        self.main_layout.insertWidget(1, self.results_widget)
 
     def handle_selection_changed(self, value):
         """
@@ -110,27 +127,74 @@ class SecondResultsWidget(ModuleWidget):
         # TO CHANGE IF AXIS ARE NOT GOOD !!
         image_radius = wavelength * f_number
         x_ax_surface = np.linspace(-N_size // 2, N_size // 2 - 1, N_size) * image_radius / pad_factor * 1e6  # um
-
         # Process depending on top/bot and data to display
-        if value == translate('results'):
+        self.displayed_info = value
+        if display_options_values[value] == 'results':
             widget = self._display_results()
-        elif value == translate('surface_slice'):
+        elif display_options_values[value] == 'surface_slice':
             widget = QWidget()
-        elif value == translate('psf_slice'):
+        elif display_options_values[value] == 'psf_slice':
             widget = self._display_psf_slice(x_ax_surface, max=True)
-        elif value == translate('ftm_slice'):
+        elif display_options_values[value] == 'ftm_slice':
             # FOR FTM / CHANGE X AXIS !!
             widget = self._display_ftm_slice(x_ax_surface)
-        elif value == translate('circled_energy'):
+        elif display_options_values[value] == 'circled_energy':
             # FOR CIRCLED / CHANGE X AXIS !!
             widget = self._display_circled_energy(x_ax_surface)
         else:
             widget = QWidget()
-
         self._replace_results_widget(widget)
+        self.selection_changed.emit(value)
+        self.update()
+
+    def update_results(self, pv=None, rms=None, strehl=None, units=''):
+        if self.displayed_info == translate('results'):
+            print('UPDATE RESULTS')
+            if pv is not None and rms is not None:
+                self.results_widget.set_pv_rms(pv, rms, units=units)
+            if strehl is not None:
+                self.results_widget.set_strehl_ratio(strehl)
 
     def _display_results(self):
         widget = ResultsWidget(parent=self.controller)
+        return widget
+
+    def _display_psf_slice(self, axis=None, max=False):
+        psf = self.get_variables('psf_results')['psf']
+        psf_p = self.get_variables('psf_results')['psf_perfect']
+        # Zoom In ?
+        psf_c, size_z = zoom_image_square(psf, threshold=0.001)
+        psf_p = crop_square_radius(psf_p, size_z)
+        # Axis construction (with zoom)
+        N_size = psf.shape[0]
+        N_zoom = psf_c.shape[0]
+        borne_x1 = (N_size - N_zoom) // 2
+        borne_x2 = borne_x1 + N_zoom
+        if axis is not None:
+            x_axis = axis[borne_x1:borne_x2]
+        else:
+            x_axis = np.linspace(0, N_size-1, N_size)
+        # Find max of the image
+        if max:
+            # Find max in the image
+            y_max, x_max = np.unravel_index(np.argmax(psf_c), psf_c.shape)
+        else:
+            y_max = N_zoom//2
+        psf_c_line = psf_c[y_max, :]
+        psf_p_line = psf_p[N_zoom//2, :]
+        strehl_ratio = self.manager.variables['psf_results']['strehl']
+        data = [strehl_ratio*psf_c_line, psf_p_line]
+        # Display
+        widget = XYChartWidget(parent=self.controller, title=translate('psf_slice_title'))
+        theme = self.controller.get_config('global_theme')
+        widget.set_background(IMAGE_BG[theme])
+        x_label = translate('x_axis_in_um')
+        widget.set_colors(['white', 'orange'])
+        widget.set_data(x_axis, data, x_label=x_label, y_label=translate('y_axis_norm'))
+        legends = [translate('real_psf_slice_label'),
+                   translate('perfect_psf_slice_label')]
+        widget.set_legend(legends)
+
         return widget
 
 
@@ -151,6 +215,13 @@ class ResultsWidget(ModuleWidget):
         self.strehl_ratio = LabelWidget(translate('strehl_ratio'), size=size,
                                         parent=self.controller)
         results_layout.addWidget(self.strehl_ratio)
+
+    def set_pv_rms(self, pv, rms, units=''):
+        self.pv_rms.set_rms(rms, unit=units)
+        self.pv_rms.set_pv(pv, unit=units)
+
+    def set_strehl_ratio(self, strehl_ratio):
+        self.strehl_ratio.set_value(str(strehl_ratio))
 
 def main():
     import numpy as np

@@ -150,13 +150,69 @@ combo_box_black = ("""
         border: 1px solid gray;
         padding: 4px;
     }
+    QComboBox:hover {
+        border: 2px solid #FF960A;
+        background-color: #FF960A;
+    }
     QComboBox QAbstractItemView {
         color: lightgray;
         background-color: black;
         selection-color: white;
         selection-background-color: #0078D7;
     }
+    QComboBox QAbstractItemView::item:selected {
+        background-color: #FF960A;
+        color: black;
+    }
 """)
+
+combo_box_default = ("""
+           /* 1. Le style du ComboBox fermé */
+            QComboBox {
+                border: 2px solid #4CAF50;
+                border-radius: 5px;
+                padding: 5px;
+                background-color: white;
+                color: #333;
+                font-size: 14px;
+            }
+
+            /* Changement de couleur quand on survole le ComboBox fermé */
+            QComboBox:hover {
+                border: 2px solid #81C784;
+                background-color: #f9f9f9;
+            }
+
+            /* Style de la flèche (le bouton de drop-down) */
+            QComboBox::drop-down {
+                subcontrol-origin: padding;
+                subcontrol-position: top right;
+                width: 20px;
+                border-left: 1px solid #ccc;
+            }
+
+            /* 2. Le style de la LISTE déroulante (le menu qui s'ouvre) */
+            QComboBox QAbstractItemView {
+                border: 2px solid #4CAF50;
+                selection-background-color: #4CAF50; /* Couleur de fond lors du choix */
+                selection-color: white;               /* Couleur du texte lors du choix */
+                background-color: white;
+                outline: none;
+            }
+
+            /* Style d'un élément spécifique au survol dans la liste */
+            QComboBox QAbstractItemView::item:hover {
+                background-color: #E8F5E9;
+                color: #2E7D32;
+            }
+
+            /* Style de l'élément actuellement sélectionné dans la liste */
+            QComboBox QAbstractItemView::item:selected {
+                background-color: #4CAF50;
+                color: white;
+            }
+""")
+
 combo_box_white = ("""
     QComboBox {
         color: black;

@@ -26,6 +26,7 @@ from lensepy_app.appli import *
 # %% Widget
 class ComboBoxBloc(ModuleWidget):
     selection_changed = pyqtSignal(str)
+    selection_idx_changed = pyqtSignal(int)
 
     def __init__(self, title: str, list_options: list,
                  default: bool = True, current=0, parent=None,
@@ -69,9 +70,13 @@ class ComboBoxBloc(ModuleWidget):
         # END / No transparency on list (bug from a global parameter ?)
 
         self.combobox.currentTextChanged.connect(self.emit_selection_changed)
+        self.combobox.currentIndexChanged.connect(self.emit_selection_idx_changed)
 
     def emit_selection_changed(self, text):
         self.selection_changed.emit(text)
+
+    def emit_selection_idx_changed(self, value):
+        self.selection_idx_changed.emit(value)
 
     def update_options(self, list_options):
         self.combobox.clear()

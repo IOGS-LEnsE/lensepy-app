@@ -142,20 +142,6 @@ class CoefficientsView(ModuleWidget):
         options_layout.addWidget(self.coeffs_button, 1)
         options_layout.addWidget(self.params_button, 1)
         options_layout.addStretch()
-        ## Options Vertical bar
-        results_widget = QWidget()
-        results_layout = QVBoxLayout()
-        results_widget.setLayout(results_layout)
-        size = '' if self.global_mode == 'CLASSIC' else 's'
-        # PV/RMS displayed (for uncorrected phase)
-        self.label_pv_rms = QLabel(translate('label_pv_rms_uncorrected'))
-        self.label_pv_rms.setStyleSheet(STYLE_H3[self.global_theme][self.global_mode])
-        self.pv_rms = PVRMSView(size, parent=self.controller)
-        results_layout.addWidget(self.label_pv_rms)
-        results_layout.addWidget(self.pv_rms)
-        self.strehl_ratio = LabelWidget(translate('strehl_ratio'), size=size)
-        results_layout.addWidget(self.strehl_ratio)
-        results_layout.addStretch()
 
         ## Sliders / Gauges
         self.slider_widget = QWidget()
@@ -163,7 +149,6 @@ class CoefficientsView(ModuleWidget):
         self.slider_widget.setLayout(self.slider_layout)
 
         # Position of objects
-        #layout.addWidget(results_widget)
         layout.addWidget(make_vline())
         layout.addWidget(options_widget)
         layout.addWidget(make_vline())
@@ -308,13 +293,6 @@ class CoefficientsView(ModuleWidget):
         self.coeffs_button.setEnabled(True)
         self.coeffs_button.setStyleSheet(INACTIVATED_BUTTON[self.global_theme][self.global_mode])
         self.coeffs_button_ok = True
-
-    def set_pv_rms(self, pv, rms, units=''):
-        self.pv_rms.set_pv(value=pv, unit=units)
-        self.pv_rms.set_rms(value=rms, unit=units)
-
-    def set_strehl(self, value):
-        self.strehl_ratio.set_value(value)
 
 
 class CoefficientsValueView(ModuleWidget):

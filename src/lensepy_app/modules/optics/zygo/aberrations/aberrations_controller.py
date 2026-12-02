@@ -166,10 +166,12 @@ class ZygoAberrationsController(TemplateController):
         self._start_psf_if_needed()
 
     def update_progress(self, step):
-        self.top_left.update_text(step)
+        pass
+        # Update progression bar
 
     def update_progress_psf(self, step):
         pass
+        # Update progression bar
         #self.top_left.set_visible(step, value=False)
 
     def display_results(self, results, first=True):
@@ -185,6 +187,7 @@ class ZygoAberrationsController(TemplateController):
             self._replace_bot_right_widget(QWidget())
             self._replace_top_right_widget(QWidget())
             self._replace_zernike_widget(CoefficientsView(parent=self, number=self.nb_coeff))
+            self.bot_left.selection_changed.connect(self.handle_results_selection_changed)
             self.update()
         else:
             self.top_left = SurfaceOptionsView(parent=self)
@@ -213,10 +216,9 @@ class ZygoAberrationsController(TemplateController):
         # Process correction - new wavefront
         self._process_correction_coeff()
         # Display wavefront
-        #self.bot_left.set_surface(self.wavefront_disp)
         self.top_left.set_surface(self.wavefront_disp)
         pv, rms = process_statistics_surface(self.wavefront_disp)
-        # self.bot_zernike.set_pv_rms(pv, rms, units=LAMBDA)
+        self.bot_left.update_results(pv, rms, units=LAMBDA)
 
         ## Zernike Coefficients
         coeffs = self.zernike_coeffs.get_coeffs()
@@ -232,7 +234,7 @@ class ZygoAberrationsController(TemplateController):
         self.handle_right_selection_changed('bot', self.bot_right_disp)
         self.bot_zernike.set_enabled(True)
         strehl_ratio = results['strehl']
-        #self.bot_zernike.set_strehl(strehl_ratio)
+        self.bot_left.update_results(strehl=strehl_ratio)
 
     def init_view(self):
         super().init_view()
@@ -241,6 +243,15 @@ class ZygoAberrationsController(TemplateController):
         # BLOCK INTERFACE - Especially PSF/FTM display
         #self.top_left.set_visible(0, value=not value)
         self.bot_zernike.set_enabled(not value)
+
+    def handle_results_selection_changed(self, value):
+        print(f'results_selection = {value}')
+        results = self.manager.variables['psf_results']
+        pv, rms = process_statistics_surface(self.wavefront_disp)
+        self.bot_left.update_results(pv, rms, units=LAMBDA)
+        strehl_ratio = results['strehl']
+        self.bot_left.update_results(strehl=strehl_ratio)
+        self.bot_left.update()
 
     def handle_right_selection_changed(self, index, value):
         """
@@ -375,8 +386,8 @@ class ZygoAberrationsController(TemplateController):
         self._process_correction_coeff(coeffs)
         # Display Wavefront
         pv, rms = process_statistics_surface(self.wavefront_disp)
-        #self.bot_left.set_surface(self.wavefront_disp)
-        #self.bot_zernike.set_pv_rms(pv, rms, units=LAMBDA)
+        self.top_left.set_surface(self.wavefront_disp)
+        self.bot_left.update_results(pv, rms, units=LAMBDA)
         # Process new PSF
         self.psf_update_pending = True
         self._start_psf_if_needed()
