@@ -10,6 +10,7 @@ Optionnel   : pip install scikit-image   (meilleur déroulement de phase)
 """
 import sys
 import numpy as np
+from matplotlib import pyplot as plt
 from PyQt6.QtGui import QPixmap, QColor, QPainter
 
 from lensepy_app import *
@@ -460,6 +461,41 @@ class Wavefront2D(_WavefrontBase):
         )
 
     def _refresh(self):
+        W, masque, X, Y, cmap, vmin, vmax = self._donnees_affichage()
+
+        # --- Affichage de l'image ---
+        img = np.where(masque, W, np.nan)
+        self.img.setImage(img, autoLevels=False)
+        self.cbar.setColorMap(cmap)
+        self.cbar.setLevels((vmin, vmax))
+
+        # --- Ajout des courbes de niveau ---
+        # Nettoyer les anciennes courbes
+        for item in self.plot.items:
+            if isinstance(item, pg.PlotCurveItem) and not isinstance(item, pg.ColorBarItem):
+                self.plot.removeItem(item)
+
+        levels = np.linspace(vmin, vmax, 6)
+        cs = plt.contour(X, Y, W, levels=levels)
+
+        # COMPATIBILITÉ MATPLOTLIB 3.8+
+        # On itère directement sur l'objet cs ou sur cs.collections selon la version
+        collections = getattr(cs, 'collections', [cs])
+
+        for collection in collections:
+            for path in collection.get_paths():
+                v = path.vertices
+                curve = pg.PlotCurveItem(v[:, 0], v[:, 1], pen=pg.mkPen('w', width=0.8))
+                self.plot.addItem(curve)
+
+        # Position/échelle de l'image
+        nx, ny = W.shape[1], W.shape[0]
+        dx = (X.max() - X.min()) / max(nx - 1, 1)
+        dy = (Y.max() - Y.min()) / max(ny - 1, 1)
+        self.img.setRect(QtCore.QRectF(X.min() - dx / 2, Y.min() - dy / 2, dx * nx, dy * ny))
+        self.plot.autoRange()
+
+    def _refresh2(self):
         W, masque, X, Y, cmap, vmin, vmax = self._donnees_affichage()
 
         # Hors pupille : NaN (rendu transparent)
