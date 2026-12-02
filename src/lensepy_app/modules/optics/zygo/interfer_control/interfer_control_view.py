@@ -150,11 +150,8 @@ class PVRMSView(ModuleWidget):
         self.rms_label = LabelWidget(translate('label_RMS'), size=size,
                                      parent=self.controller)
 
-        #self.layout.addStretch()
         self.layout.addWidget(self.pv_label)
-        #self.layout.addStretch()
         self.layout.addWidget(self.rms_label)
-        #self.layout.addStretch()
 
     def set_pv(self, value: float, unit: str = ''):
         """

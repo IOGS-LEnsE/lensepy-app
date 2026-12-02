@@ -181,12 +181,7 @@ class ZygoAberrationsController(TemplateController):
         if first:
             self.top_left.deleteLater()
             self._replace_top_left_widget(SurfaceOptionsView(parent=self))
-            self._replace_bot_left_widget(QWidget())
-            '''
-            self._replace_bot_left_widget(Surface2D3DView(
-                translate('unwrapped_surface'), parent=self,
-                colormap=self.colormap_2D))
-            '''
+            self._replace_bot_left_widget(SecondResultsWidget(parent=self))
             self._replace_bot_right_widget(QWidget())
             self._replace_top_right_widget(QWidget())
             self._replace_zernike_widget(CoefficientsView(parent=self, number=self.nb_coeff))
@@ -231,7 +226,7 @@ class ZygoAberrationsController(TemplateController):
         self.psf_processing = False
         self.manager.variables['psf_results'] = results
         ## Display
-        #self.processing(False)
+        self.processing(False)
         self._replace_top_right_widget(MainGraphView(parent=self))
         self.handle_right_selection_changed('top', self.top_right_disp)
         self.handle_right_selection_changed('bot', self.bot_right_disp)

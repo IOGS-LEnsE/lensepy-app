@@ -84,9 +84,6 @@ class PSFInProgressView(ModuleWidget):
 
 class SurfaceOptionsView(ModuleWidget):
 
-    tilt_changed = pyqtSignal(bool)
-    focus_changed = pyqtSignal(bool)
-
     def __init__(self, parent=None, colormap='plasma'):
         super().__init__(parent=parent)
         main_layout = QHBoxLayout()
@@ -196,60 +193,12 @@ class MainGraphView(ModuleWidget):
         #layout.addWidget(self.main_chart, 7)
 
 
-class AberrationsView(ModuleWidget):
-    def __init__(self, parent=None, colormap='plasma'):
-        super().__init__(parent=parent)
-        m_layout = QVBoxLayout()
-        widget1 = QWidget()
-        layout1 = QHBoxLayout()
-        widget1.setLayout(layout1)
-        widget2 = QWidget()
-        layout2 = QHBoxLayout()
-        widget2.setLayout(layout2)
-        m_layout.addWidget(widget1)
-        m_layout.addWidget(widget2)
-        self.setLayout(m_layout)
-
-        self.unwrapped_surface = Surface2DView(
-            translate('unwrapped_surface_no_correction'), colormap,
-            parent=self.controller)
-        layout1.addWidget(self.unwrapped_surface)
-        self.unwrapped_surface_corr = Surface2DView(
-            translate('unwrapped_surface_correction'), colormap,
-            parent=self.controller)
-        layout1.addWidget(self.unwrapped_surface_corr)
-
-        self.psf_unwrapped = Surface2DView(translate('psf_unwrapped_surface'),
-                                           colormap, parent=self.controller)
-        layout2.addWidget(self.psf_unwrapped)
-        self.psf_corrected = Surface2DView(translate('psf_corrected_surface'),
-                                           colormap, parent=self.controller)
-        layout2.addWidget(self.psf_corrected)
-
-    def set_array_uncorrect(self, image):
-        self.unwrapped_surface.set_array(image)
-
-    def set_array_correct(self, image):
-        self.unwrapped_surface_corr.set_array(image)
-
-    def set_psf_uncorrect(self, surface):
-        self.psf_unwrapped.set_array(surface)
-
-    def reset_z_range(self):
-        self.unwrapped_surface.reset_z_range()
-        self.unwrapped_surface_corr.reset_z_range()
-
-    def set_title_uncorrect(self, title):
-        self.unwrapped_surface.set_title(title)
-
-    def set_title_correct(self, title):
-        self.unwrapped_surface_corr.set_title(title)
-
 
 def main():
 
     app = QApplication(sys.argv)
-    window = CoefficientsView()
+    window = MainGraphView()
+    '''
     window.set_coeffs([1.01, -3.3, 2.5, 5.2, -6.7, 1.01,
                        -3.3, 2.5, 5.2, -6.7, 1.01, -3.3,
                        2.5, 5.2, -6.7, 1.01, -3.3, 2.5,
@@ -257,6 +206,7 @@ def main():
                        -6.7, 0.01, 0, 0.5, 5.2, -6.7,
                        1.01, -3.3, 2.5, 5.2, -0.7, 1.01, 0.5])
     window.set_pv_rms_uncorrected(1.5, -0.2, 'nm')
+    '''
     window.showMaximized()
     sys.exit(app.exec())
 

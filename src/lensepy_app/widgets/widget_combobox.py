@@ -38,7 +38,7 @@ class ComboBoxBloc(ModuleWidget):
             self.layout = QHBoxLayout()
 
         self.label = QLabel(translate(title))
-        self.label.setStyleSheet(STYLE_H2[self.global_theme][self.global_mode])
+        self.label.setStyleSheet(STYLE_H1[self.global_theme][self.global_mode])
 
         self.combobox = QComboBox()
         self.default = default
@@ -46,7 +46,7 @@ class ComboBoxBloc(ModuleWidget):
             self.combobox.addItem(translate('select_option_default'))
         self.combobox.addItems(list_options)
         self.combobox.setCurrentIndex(current)
-        self.combobox.setStyleSheet(STYLE_H3[self.global_theme][self.global_mode])
+        self.combobox.setStyleSheet(STYLE_H2[self.global_theme][self.global_mode])
 
         self.layout.addWidget(self.label)
         self.layout.addWidget(self.combobox)

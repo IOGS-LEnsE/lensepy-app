@@ -30,10 +30,10 @@ circled_energy;Energie Encerclée
 psf_and_slice_title;PSF et coupes
 psf_only_title;PSF
 psf_log_title;PSF (échelle log)
-psf_slice_title;Coupes de la PSF
+psf_slice_title;Coupe de la PSF
 ftm_and_slice_title;FTM et coupes
 ftm_only_title;FTM
-ftm_slice_title;Coupes de la FTM
+ftm_slice_title;Coupe de la FTM
 circled_energy_title;Energie Encerclée
 # Analyses en cours
 analysis_in_progress;Analyses en cours...
@@ -46,3 +46,6 @@ y_axis_norm;Valeurs normalisées
 x_axis_in_um;Axe en um
 inter_intensity;Intensité (arbitraire)
 phase_z_label;Front d'onde (λ)
+results_chart;Résultats
+results;PV-RMS, Rapport de Strehl...
+surface_slice;Coupe du front d'onde
