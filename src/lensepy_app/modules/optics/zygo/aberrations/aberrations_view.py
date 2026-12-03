@@ -264,9 +264,6 @@ class MainGraphView(ModuleWidget):
             widget = self._display_surface_3D_iso()
         elif value == translate('surface_3D'):
             widget = self._display_surface_3D()
-        else:
-            widget = QWidget()
-        '''
         elif value == translate('psf_only'):
             widget = self._display_psf_only(x_ax_surface)
         elif value == translate('psf_log'):
@@ -285,8 +282,8 @@ class MainGraphView(ModuleWidget):
         elif value == translate('circled_energy'):
             # FOR CIRCLED / CHANGE X AXIS !!
             widget = self._display_circled_energy(x_ax_surface)
-        '''
-
+        else:
+            widget = QWidget()
         self._replace_main_widget(widget)
 
     def _replace_main_widget(self, new_widget):
@@ -322,6 +319,146 @@ class MainGraphView(ModuleWidget):
         widget.set_data(psf_c, max=True)
         widget.set_x_axis(x_axis, label=translate('x_axis_in_um'))
         widget.set_y_axis(x_axis, label=translate('x_axis_in_um'))
+        return widget
+
+    def _display_circled_energy(self, axis=None):
+        circ_c, circ_p = self.get_variables('psf_results')['circled_energy']
+
+        x_axis = np.linspace(0, len(circ_c)-1, len(circ_c))
+        # Display
+        widget = XYChartWidget(parent=self.controller, title=translate('circled_energy_title'))
+        widget.set_background(IMAGE_BG[self.global_theme])
+        x_label = translate('x_axis_in_um')
+        widget.set_colors(['white', 'orange'])
+        widget.set_data(x_axis, [circ_c, circ_p], x_label=x_label, y_label=translate('y_axis_norm'))
+        legends = [translate('real_psf_slice_label'),
+                   translate('perfect_psf_slice_label')]
+        widget.set_legend(legends)
+        return widget
+
+    def _display_psf_slice(self, axis=None, max=False):
+        psf = self.get_variables('psf_results')['psf']
+        psf_p = self.get_variables('psf_results')['psf_perfect']
+        # Zoom In ?
+        psf_c, size_z = zoom_image_square(psf, threshold=0.001)
+        psf_p = crop_square_radius(psf_p, size_z)
+        # Axis construction (with zoom)
+        N_size = psf.shape[0]
+        N_zoom = psf_c.shape[0]
+        borne_x1 = (N_size - N_zoom) // 2
+        borne_x2 = borne_x1 + N_zoom
+        if axis is not None:
+            x_axis = axis[borne_x1:borne_x2]
+        else:
+            x_axis = np.linspace(0, N_size-1, N_size)
+        # Find max of the image
+        if max:
+            # Find max in the image
+            y_max, x_max = np.unravel_index(np.argmax(psf_c), psf_c.shape)
+        else:
+            y_max = N_zoom//2
+        psf_c_line = psf_c[y_max, :]
+        psf_p_line = psf_p[N_zoom//2, :]
+        strehl_ratio = self.get_variables('psf_results')['strehl']
+        data = [strehl_ratio*psf_c_line, psf_p_line]
+        # Display
+        widget = XYChartWidget(parent=self.controller, title=translate('psf_slice_title'))
+        widget.set_background(IMAGE_BG[self.global_theme])
+        x_label = translate('x_axis_in_um')
+        widget.set_colors(['white', 'orange'])
+        widget.set_data(x_axis, data, x_label=x_label, y_label=translate('y_axis_norm'))
+        legends = [translate('real_psf_slice_label'),
+                   translate('perfect_psf_slice_label')]
+        widget.set_legend(legends)
+        return widget
+
+    def _display_psf_only(self, axis=None):
+        # TO UPDATE
+        psf = self.get_variables('psf_results')['psf']
+        # Zoom In ?
+        psf_c, size_z = zoom_image_square(psf, threshold=0.001)
+        # Axis construction (with zoom)
+        N_size = psf.shape[0]
+        N_zoom = psf_c.shape[0]
+        borne_x1 = (N_size - N_zoom) // 2
+        borne_x2 = borne_x1 + N_zoom
+        if axis is not None:
+            x_axis = axis[borne_x1:borne_x2]
+        else:
+            x_axis = np.linspace(0, N_size-1, N_size)
+        # Display
+        widget = Wavefront2D(translate('psf_only_title'),
+                             parent=self.controller, colormap=self.colormap)
+        widget.set_x_label(translate('x_axis_in_um'))
+        widget.set_y_label(translate('x_axis_in_um'))
+        widget.set_data(psf_c, x_axis=x_axis, y_axis=x_axis)
+        return widget
+
+    def _display_psf_log(self, axis=None):
+        psf = self.get_variables('psf_results')['psf']
+        # Zoom In ?
+        psf_c, size_z = zoom_image_square(psf, threshold=0.001)
+        # Axis construction (with zoom)
+        N_size = psf.shape[0]
+        N_zoom = psf_c.shape[0]
+        borne_x1 = (N_size - N_zoom) // 2
+        borne_x2 = borne_x1 + N_zoom
+        if axis is not None:
+            x_axis = axis[borne_x1:borne_x2]
+        else:
+            x_axis = np.linspace(0, N_size-1, N_size)
+
+        widget = Wavefront2D(translate('psf_only_title'),
+                             parent=self.controller, colormap=self.colormap)
+        widget.set_x_label(translate('x_axis_in_um'))
+        widget.set_y_label(translate('x_axis_in_um'))
+        widget.set_data(np.log(psf_c+0.01), x_axis=x_axis, y_axis=x_axis)
+        return widget
+
+    def _display_ftm_and_slice(self, axis=None):
+        ftm = self.get_variables('psf_results')['ftm']
+        widget = ImageCrossSections(parent=self.controller, cmap='gray',
+                                    title=translate('ftm_and_slice_title'))
+        widget.set_data(ftm)
+        widget.set_color_map('gray')
+        return widget
+
+    def _display_ftm_only(self, axis=None):
+        ftm = self.get_variables('psf_results')['ftm']
+        widget = Wavefront2D(translate('ftm_only_title'),
+                             parent=self.controller, colormap='gray')
+        N_size = ftm.shape[0]
+        if axis is not None:
+            x_axis = axis
+        else:
+            x_axis = np.linspace(0, N_size-1, N_size)
+        widget.set_x_label(translate('x_axis_in_freq'))
+        widget.set_y_label(translate('x_axis_in_freq'))
+        widget.set_data(ftm, x_axis=x_axis, y_axis=x_axis)
+        return widget
+
+    def _display_ftm_slice(self, axis=None):
+        ftm = self.get_variables('psf_results')['ftm']
+        ftm_p = self.get_variables('psf_results')['ftm_perfect']
+        # Axis construction (no zoom)
+        N_size = ftm.shape[0]
+        coeff = 1.5
+        if axis is not None:
+            x_axis = axis[N_size//2:int(coeff*N_size//2)]
+        else:
+            x_axis = np.linspace(0, int(coeff*N_size//2) - 1, int(coeff*N_size//2))
+        ftm_c_line = ftm[N_size//2, N_size//2:int(coeff*N_size//2)]
+        ftm_p_line = ftm_p[N_size//2, N_size//2:int(coeff*N_size//2)]
+        data = [ftm_c_line, ftm_p_line]
+        # Display
+        widget = XYChartWidget(parent=self.controller, title=translate('ftm_slice_title'))
+        widget.set_background(IMAGE_BG[self.global_theme])
+        x_label = translate('x_axis_in_freq')
+        widget.set_colors(['white', 'orange'])
+        widget.set_data(x_axis, data, x_label=x_label, y_label=translate('y_axis_norm'))
+        legends = [translate('real_ftm_slice_label'),
+                   translate('perfect_ftm_slice_label')]
+        widget.set_legend(legends)
         return widget
 
     def _display_surface_3D(self, axis=None):

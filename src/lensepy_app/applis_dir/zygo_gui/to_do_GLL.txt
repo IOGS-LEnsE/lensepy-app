@@ -1,17 +1,13 @@
+
+
 À faire rapidement
 ==================
+	Mettre à jour les données de mini-results (bot_left) lors d'une correction
 	Revoir tous les axes (avec nouveau calcul PSF/FTM)
-	Affichage global
-	     Logo  || Interfero   Surface 2D/3D   ||
-	     ------||-----------------------------||  Graphe principal
-	     Menu  || Second graph                ||
-	     ------||-----------------------------||----------------------
-	     Opt.  ||  Zernike Coeff & Results
 
 Verif IOGS ?
 	Revoir les affichages des menus (fond blanc)
 	Écrire plus gros les textes
-	Mettre à jour les données de mini-results (bot_left) lors d'une correction
 
 À faire prochainement
 =====================
@@ -49,3 +45,9 @@ SA5=20√7 C_15
 	Choisir l’affichage 2D ou 3D plutôt que d’avoir les 2 tout le temps
 	    -> Affichage avec isocourbe en 2D / Affichage 3D dans main_graphe
 	Ajouter affichage 3D iso dans main_graphe (ajouter dans liste)
+	Affichage global
+	     Logo  || Interfero   Surface 2D/3D   ||
+	     ------||-----------------------------||  Graphe principal
+	     Menu  || Second graph                ||
+	     ------||-----------------------------||----------------------
+	     Opt.  ||  Zernike Coeff & Results
