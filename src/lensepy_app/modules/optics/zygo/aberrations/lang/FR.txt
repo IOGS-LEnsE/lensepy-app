@@ -17,8 +17,7 @@ interferogram;Interferogramme
 unwrapped_2D_surface;Surface 2D
 unwrapped_3D_surface;Surface 3D
 # Right display
-top_right_option;Figure à afficher (haut)
-bot_right_option;Figure à afficher (bas)
+main_results_view;Résultats principaux
 psf_and_slice;PSF et coupes
 psf_only;PSF
 psf_log;PSF (log)

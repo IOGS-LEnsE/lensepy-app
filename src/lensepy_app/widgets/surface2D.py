@@ -1,6 +1,8 @@
 import numpy as np
 import pyqtgraph as pg
 from pyqtgraph.Qt import QtCore, QtGui, QtWidgets
+
+from lensepy_app.css import *
 from lensepy_app.appli._app.main_view import ModuleWidget
 
 
@@ -35,10 +37,7 @@ class Surface2D(ModuleWidget):
         # Titre principal
         self.title_label = QtWidgets.QLabel(title)
         self.title_label.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
-        font = QtGui.QFont()
-        font.setPointSize(13)
-        font.setBold(True)
-        self.title_label.setFont(font)
+        self.title_label.setStyleSheet(STYLE_H1[self.global_theme][self.global_mode])
         main_layout.addWidget(self.title_label)
 
         # Zone horizontale : Graphique 2D à gauche + Colorbar 2D à droite
@@ -87,7 +86,6 @@ class Surface2D(ModuleWidget):
         palette = self.palette()
         palette.setColor(QtGui.QPalette.ColorRole.Window, qcolor)
         self.setPalette(palette)
-        self.title_label.setStyleSheet(f"color: {fg_color}; background-color: {hex_color};")
 
         self.plot_widget.setBackground(qcolor)
         for ax_name in ("bottom", "left", "top", "right"):

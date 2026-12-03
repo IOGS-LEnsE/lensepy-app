@@ -6,11 +6,14 @@
 Creation : march/2025
 """
 import sys
+
+from PyQt6 import sip
 from lensepy import translate
 from lensepy_app import *
 from lensepy_app.appli import *
 from lensepy_app.widgets import Surface2DView
 from lensepy_app.widgets import Surface2D, Surface3D, Wavefront2D
+from lensepy.utils.images import zoom_image_square, crop_square_radius
 from lensepy.images.conversion import downsample_and_upscale
 from lensepy_app.widgets.objects import *
 from lensepy_app.widgets.image_cross_sections import *
@@ -29,7 +32,8 @@ display_options_values = [
     'ftm_and_slice',
     'ftm_only',
     'ftm_slice',
-    'circled_energy'
+    'circled_energy',
+    'surface_3D'
 ]
 
 
@@ -102,7 +106,6 @@ class SurfaceOptionsView(ModuleWidget):
         self.interfero.set_data(interfero)
 
     def set_surface(self, surface):
-        # 1. Créer le nouveau widget Surface2D (et éviter de le recréer inutilement s'il existe déjà)
         if not isinstance(self.surface, Surface2D):
             new_surface = Surface2D(
                 title=translate('unwrapped_2D_surface'),
@@ -183,6 +186,8 @@ class MainGraphView(ModuleWidget):
 
     def __init__(self, parent=None, colormap='plasma'):
         super().__init__(parent=parent)
+        self.colormap = colormap
+        self.last_selection = translate('psf_and_slice')
 
         layout = QVBoxLayout()
         self.setLayout(layout)
@@ -196,15 +201,122 @@ class MainGraphView(ModuleWidget):
         display_options_values_tr = [translate(x)
                                      for x in display_options_values]
 
-        self.chart_combo = ComboBoxBloc(translate('top_right_option'),
+        self.chart_combo = ComboBoxBloc(translate('main_results_view'),
                                              display_options_values_tr,
                                              parent=self.controller,
-                                             default=False,
-                                             vertical=True)
+                                             default=False)
         self.parameters_layout.addWidget(self.chart_combo)
+        self.chart_combo.setStyleSheet(STYLE_COMBOBOX[self.global_theme][self.global_mode])
+        self.chart_combo.selection_changed.connect(self.handle_selection_changed)
 
         layout.addWidget(self.parameters_widget, 1)
-        #layout.addWidget(self.main_chart, 7)
+        layout.addWidget(self.main_chart, 7)
+
+    def update_data(self):
+        self.handle_selection_changed(self.last_selection)
+
+    def handle_selection_changed(self, value):
+        print(f'handle_selection_changed: {value}')
+        wavelength = float(self.controller.get_variables('wavelength')) * 1e-9
+        N_size = self.controller.get_variables('psf_results')['psf'].shape[0]
+        '''
+        pad_factor = float(self.manager.variables['pad_factor'])
+        f_number = float(self.manager.variables['f_number'])
+        # Axis construction for PSF
+        N_Phi = N_size / pad_factor  # pupil diameter in pixel
+        '''
+        '''From Matlab
+        Ne = 512;
+        %choix du zoom_psf
+        %1 : Ne = 512 N_Phi 256
+        %2 : Ne = 512 N_Phi 128
+        N_Phi= Ne/(2^zoom_psf);
+        Rapport_pupille_plan=Ne/N_Phi; %taille du cadre sur taille de la pupille
+        Lambda = 632.8*1E-6 %en mm
+        Rayon_image=Lambda*N_ouverture;
+        x_image = 1e3 * (Rayon_image / Rapport_pupille_plan) * (-Ne / 2:+Ne / 2-1); %axe
+
+        Autre source
+        NA = f_number
+        # 1. Pas d'échantillonnage de la PSF
+        dx_um = lambda_um / (2 * NA * pad_factor)
+        dx_lambda = 1 / (2 * NA * pad_factor)
+
+        # 2. Axes de la PSF
+        axis_psf_um = np.arange(-N_size//2, N_size//2) * dx_um
+        axis_psf_lambda = np.arange(-N_size//2, N_size//2) * dx_lambda
+
+        # 3. Axes de la pupille / FTM (si on veut le diamètre physique)
+        # D_phys = (N_size / pad_factor) * delta_rho  # delta_rho vient de l'export Zygo
+        axis_ftm_um = np.linspace(-D_phys/2, D_phys/2, N_size)
+        '''
+        '''
+        image_radius = wavelength * f_number
+        x_ax_surface = np.linspace(-N_size // 2, N_size // 2 - 1, N_size) * image_radius / pad_factor * 1e6  # um
+        '''
+        x_ax_surface = np.linspace(-N_size // 2, N_size // 2 - 1, N_size)
+        # Process depending on top/bot and data to display
+        if value == translate('psf_and_slice'):
+            widget = self._display_psf_and_slice(x_ax_surface)
+        else:
+            widget = QWidget()
+        '''
+        elif value == translate('psf_only'):
+            widget = self._display_psf_only(x_ax_surface)
+        elif value == translate('psf_log'):
+            widget = self._display_psf_log(x_ax_surface)
+        elif value == translate('psf_slice'):
+            widget = self._display_psf_slice(x_ax_surface, max=True)
+        elif value == translate('ftm_and_slice'):
+            # FOR FTM / CHANGE X AXIS !!
+            widget = self._display_ftm_and_slice(x_ax_surface)
+        elif value == translate('ftm_slice'):
+            # FOR FTM / CHANGE X AXIS !!
+            widget = self._display_ftm_slice(x_ax_surface)
+        elif value == translate('ftm_only'):
+            # FOR FTM / CHANGE X AXIS !!
+            widget = self._display_ftm_only(x_ax_surface)
+        elif value == translate('circled_energy'):
+            # FOR CIRCLED / CHANGE X AXIS !!
+            widget = self._display_circled_energy(x_ax_surface)
+        '''
+
+        self._replace_main_widget(widget)
+
+    def _replace_main_widget(self, new_widget):
+        layout = self.layout()
+
+        if self.main_chart is not None and not sip.isdeleted(self.main_chart):
+            # Remplace l'ancien widget par le nouveau dans le layout
+            layout.replaceWidget(self.main_chart, new_widget)
+            # Supprime proprement l'ancien widget de la mémoire
+            self.main_chart.deleteLater()
+        else:
+            # Si aucun widget n'était présent, on l'ajoute simplement à l'index souhaité
+            layout.addWidget(new_widget, 7)
+        # Met à jour la référence
+        self.main_chart = new_widget
+
+    def _display_psf_and_slice(self, axis=None):
+        psf = self.get_variables('psf_results')['psf']
+        # Zoom In ?
+        psf_c, size_z = zoom_image_square(psf, threshold=0.001)
+        # Axis construction (with zoom)
+        N_size = psf.shape[0]
+        N_zoom = psf_c.shape[0]
+        borne_x1 = (N_size - N_zoom) // 2
+        borne_x2 = borne_x1 + N_zoom
+        if axis is not None:
+            x_axis = axis[borne_x1:borne_x2]
+        else:
+            x_axis = np.linspace(0, N_size-1, N_size)
+        # Display
+        widget = ImageCrossSections(parent=self.controller, cmap=self.colormap,
+                                    title=translate('psf_and_slice_title'))
+        widget.set_data(psf_c, max=True)
+        widget.set_x_axis(x_axis, label=translate('x_axis_in_um'))
+        widget.set_y_axis(x_axis, label=translate('x_axis_in_um'))
+        return widget
 
 
 
