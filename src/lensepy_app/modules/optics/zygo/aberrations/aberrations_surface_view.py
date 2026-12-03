@@ -149,7 +149,6 @@ class SecondResultsWidget(ModuleWidget):
 
     def update_results(self, pv=None, rms=None, strehl=None, units=''):
         if self.displayed_info == translate('results'):
-            print('UPDATE RESULTS')
             if pv is not None and rms is not None:
                 self.results_widget.set_pv_rms(pv, rms, units=units)
             if strehl is not None:
@@ -182,7 +181,7 @@ class SecondResultsWidget(ModuleWidget):
             y_max = N_zoom//2
         psf_c_line = psf_c[y_max, :]
         psf_p_line = psf_p[N_zoom//2, :]
-        strehl_ratio = self.manager.variables['psf_results']['strehl']
+        strehl_ratio = self.controller.get_variables('psf_results')['strehl']
         data = [strehl_ratio*psf_c_line, psf_p_line]
         # Display
         widget = XYChartWidget(parent=self.controller, title=translate('psf_slice_title'))

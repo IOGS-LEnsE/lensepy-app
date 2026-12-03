@@ -12,7 +12,7 @@ from lensepy import translate
 from lensepy_app import *
 from lensepy_app.appli import *
 from lensepy_app.widgets import Surface2DView
-from lensepy_app.widgets import Surface2D, Surface3D, Wavefront2D
+from lensepy_app.widgets import Surface2D, Surface3D, Wavefront2D, Wavefront3D
 from lensepy.utils.images import zoom_image_square, crop_square_radius
 from lensepy.images.conversion import downsample_and_upscale
 from lensepy_app.widgets.objects import *
@@ -33,7 +33,8 @@ display_options_values = [
     'ftm_only',
     'ftm_slice',
     'circled_energy',
-    'surface_3D'
+    'surface_3D',
+    'surface_3D_iso'
 ]
 
 
@@ -193,7 +194,7 @@ class MainGraphView(ModuleWidget):
         self.setLayout(layout)
 
         # Main objects
-        self.main_chart = ImageCrossSections(parent=self.controller, cmap=colormap)
+        self.main_chart = QWidget()
         # Parameters zone
         self.parameters_widget = QWidget()
         self.parameters_layout = QHBoxLayout()
@@ -217,11 +218,12 @@ class MainGraphView(ModuleWidget):
 
     def handle_selection_changed(self, value):
         print(f'handle_selection_changed: {value}')
+        self.last_selection = value
         wavelength = float(self.controller.get_variables('wavelength')) * 1e-9
         N_size = self.controller.get_variables('psf_results')['psf'].shape[0]
+        pad_factor = float(self.controller.get_variables('pad_factor'))
+        f_number = float(self.controller.get_variables('f_number'))
         '''
-        pad_factor = float(self.manager.variables['pad_factor'])
-        f_number = float(self.manager.variables['f_number'])
         # Axis construction for PSF
         N_Phi = N_size / pad_factor  # pupil diameter in pixel
         '''
@@ -258,6 +260,10 @@ class MainGraphView(ModuleWidget):
         # Process depending on top/bot and data to display
         if value == translate('psf_and_slice'):
             widget = self._display_psf_and_slice(x_ax_surface)
+        elif value == translate('surface_3D_iso'):
+            widget = self._display_surface_3D_iso()
+        elif value == translate('surface_3D'):
+            widget = self._display_surface_3D()
         else:
             widget = QWidget()
         '''
@@ -318,6 +324,35 @@ class MainGraphView(ModuleWidget):
         widget.set_y_axis(x_axis, label=translate('x_axis_in_um'))
         return widget
 
+    def _display_surface_3D(self, axis=None):
+        surface = self.get_variables('phase_results')['surface_corr']
+        # Downsampling ?
+        new_surface, _ = downsample_and_upscale(surface, 8)
+        # Display
+        widget = Wavefront3D(
+                title=translate('unwrapped_3D_surface'),
+                parent=self.controller,
+                colormap=self.colormap,
+                initial_distance=5
+            )
+        widget.set_data(new_surface)
+        return widget
+
+    def _display_surface_3D_iso(self, axis=None):
+        surface = self.get_variables('phase_results')['surface_corr']
+        # Downsampling ?
+        new_surface, _ = downsample_and_upscale(surface, 8)
+        # Display
+        widget = Surface3D(
+                title=translate('unwrapped_3D_surface'),
+                parent=self.controller,
+                colormap=self.colormap,
+                distance=5,
+                n_contours=5,
+                cbar_title=translate('phase_z_label'),
+            )
+        widget.set_data(new_surface)
+        return widget
 
 
 def main():

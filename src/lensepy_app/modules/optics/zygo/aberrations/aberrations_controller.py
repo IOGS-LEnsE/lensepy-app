@@ -67,7 +67,7 @@ class ZygoAberrationsController(TemplateController):
         self.top_left = AnalysisInProgressView(parent=self)
         self.bot_left = QWidget()
         self.bot_right = QWidget()
-        self.top_right = QWidget()  # SimulationChoiceView()
+        self.top_right = MainGraphView(parent=self)
         self.bot_zernike = QWidget()
 
         # Signals
@@ -174,7 +174,7 @@ class ZygoAberrationsController(TemplateController):
         #self.top_left.set_visible(step, value=False)
 
     def display_results(self, results, first=True):
-        self.manager.variables['phase_results'] = results
+        self.set_variables('phase_results', results)
         ## Update Local Variables / Results
         self.zernike_coeffs = results['zernike_coeffs']
         self.params_window.set_phase(self.manager.variables['phase'])
@@ -184,7 +184,6 @@ class ZygoAberrationsController(TemplateController):
             self._replace_top_left_widget(SurfaceOptionsView(parent=self))
             self._replace_bot_left_widget(SecondResultsWidget(parent=self))
             self._replace_bot_right_widget(QWidget())
-            self._replace_top_right_widget(QWidget())
             self._replace_zernike_widget(CoefficientsView(parent=self, number=self.nb_coeff))
             self.bot_left.selection_changed.connect(self.handle_results_selection_changed)
             self.update()
@@ -228,7 +227,7 @@ class ZygoAberrationsController(TemplateController):
         self.manager.variables['psf_results'] = results
         ## Display
         self.processing(False)
-        self._replace_top_right_widget(MainGraphView(parent=self))
+        #self._replace_top_right_widget(MainGraphView(parent=self))
         self.bot_zernike.set_enabled(True)
         strehl_ratio = results['strehl']
         self.bot_left.update_results(strehl=strehl_ratio)
@@ -301,6 +300,9 @@ class ZygoAberrationsController(TemplateController):
         else:
             _, unwrapped_phase = self.zernike_coeffs.process_surface_correction_by_coeff(coeff_list)
             self.wavefront_disp = unwrapped_phase
+        phase_results = self.get_variables('phase_results')
+        phase_results['surface_corr'] = self.wavefront_disp
+        self.set_variables('phase_results', phase_results)
 
     def handle_correction_changed(self, coeffs):
         self.processing()
