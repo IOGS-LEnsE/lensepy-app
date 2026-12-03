@@ -58,6 +58,7 @@ class ImageCrossSections(ModuleWidget):
 
         # X slice
         self.plot_x = pg.PlotWidget()
+        self.plot_x.setMenuEnabled(False)
         self.plot_x.setBackground(IMAGE_BG[self.global_theme])
         self.plot_x.showGrid(x=True, y=True, alpha=0.15)
         self.plot_x.setLabel("bottom", self.x_label)
@@ -68,6 +69,7 @@ class ImageCrossSections(ModuleWidget):
 
         # Y slice
         self.plot_y = pg.PlotWidget()
+        self.plot_y.setMenuEnabled(False)
         self.plot_y.setBackground(IMAGE_BG[self.global_theme])
         self.plot_y.showGrid(x=True, y=True, alpha=0.15)
         self.plot_y.setLabel("bottom", self.y_value_label)
@@ -78,6 +80,7 @@ class ImageCrossSections(ModuleWidget):
 
         # Image plot
         self.plot_image = pg.PlotWidget()
+        self.plot_image.setMenuEnabled(False)
         self.plot_image.setBackground(IMAGE_BG[self.global_theme])
         self.plot_image.showGrid(x=False, y=False, alpha=0.15)
         self.plot_image.setLabel("bottom", self.x_label)

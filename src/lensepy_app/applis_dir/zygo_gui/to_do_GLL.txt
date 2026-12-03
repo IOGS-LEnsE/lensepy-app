@@ -14,7 +14,7 @@ Verif IOGS ?
 
 À faire prochainement
 =====================
-	Ajouter les lignes de niveau sur les figures de front d’onde
+	Ajouter les lignes de niveau sur les figures de front d’onde (ATTENTION BUG --> DOWNSAMPLING IMAGE !!)
 	Afficher séparément la longueur d’onde, le nombre d’ouverture et l’unité choisie – doit rester toujours visible
 	Choisir l’affichage 2D ou 3D plutôt que d’avoir les 2 tout le temps
 	Avoir la possibilité d’afficher un profil de la surface d’onde (X, Y)
@@ -24,7 +24,6 @@ SA3 = 6√5 C_8-30√7 C_15
 CMA3 = 3√8 √(C_6^2+C_7^2 ) – angle =arctan⁡〖C_7/C_6 〗
 AST3 = √6 √(C_4^2+C_5^2 ) -- – angle =arctan⁡〖C_5/C_4 〗
 SA5=20√7 C_15
-	Limiter les menus des fenêtres graphiques
 
 À envisager plus tard
 =====================
@@ -45,3 +44,4 @@ SA5=20√7 C_15
 	Changer le titre du bouton ‘Aberrations’ Analyse du front d’onde
 	Afficher Crop interferomètre
 	Légende des figures d’interférogramme
+	Limiter les menus des fenêtres graphiques

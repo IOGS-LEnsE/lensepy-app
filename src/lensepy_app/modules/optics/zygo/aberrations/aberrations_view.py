@@ -10,7 +10,7 @@ from lensepy import translate
 from lensepy_app import *
 from lensepy_app.appli import *
 from lensepy_app.widgets import Surface2DView
-from lensepy_app.widgets import Wavefront2D, Wavefront3D
+from lensepy_app.widgets import Surface2D, Surface3D, Wavefront2D
 from lensepy_app.widgets.objects import *
 from lensepy_app.widgets.image_cross_sections import *
 from PyQt6.QtWidgets import (
@@ -86,22 +86,35 @@ class SurfaceOptionsView(ModuleWidget):
 
     def __init__(self, parent=None, colormap='plasma'):
         super().__init__(parent=parent)
-        main_layout = QHBoxLayout()
-        self.setLayout(main_layout)
+        self.colormap = colormap
+        self.main_layout = QHBoxLayout()
+        self.setLayout(self.main_layout)
 
-        self.surface = Wavefront2D(translate('unwrapped_2D_surface'),
-                                   parent=self.controller, colormap=colormap,
-                                   label_z=translate('phase_z_label'))
+        self.surface = QWidget()
         self.interfero = Wavefront2D(translate('interferogram'),
                                      parent=self.controller, colormap='gray',
                                      label_z=translate('inter_intensity'))
-        main_layout.addWidget(self.interfero, 1)
-        main_layout.addWidget(self.surface, 1)
+        self.main_layout.addWidget(self.interfero, 1)
+        self.main_layout.addWidget(self.surface, 1)
 
     def set_interfero(self, interfero):
         self.interfero.set_data(interfero)
 
     def set_surface(self, surface):
+        # 1. Créer le nouveau widget Surface2D (et éviter de le recréer inutilement s'il existe déjà)
+        if not isinstance(self.surface, Surface2D):
+            new_surface = Surface2D(
+                title=translate('unwrapped_2D_surface'),
+                parent=self.controller,
+                colormap=self.colormap,
+                cbar_title=translate('phase_z_label'),
+            )
+            # 2. Remplacer l'ancien QWidget vide dans le layout
+            self.main_layout.replaceWidget(self.surface, new_surface)
+            self.surface.deleteLater()
+            self.surface = new_surface
+
+        # 3. Injecter les données
         self.surface.set_data(surface)
 
 

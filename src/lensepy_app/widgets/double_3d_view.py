@@ -388,14 +388,14 @@ class DoubleGraph3DView(ModuleWidget):
 
 if __name__ == "__main__":
     from PyQt6.QtWidgets import QApplication
-    from models.dataset import DataSetModel
-    from models.phase import PhaseModel
+    from lensepy.optics.zygo.dataset import DataSet
+    from lensepy.optics.zygo.phase import PhaseModel
 
     nb_of_images_per_set = 5
-    file_path = '../_data/test4.mat'
-    data_set = DataSetModel()
+    file_path = '../../../../lensepy-data/optics/zygo/test4.mat'
+    data_set = DataSet()
     data_set.load_images_set_from_file(file_path)
-    data_set.load_mask_from_file(file_path)
+    data_set.load_masks_from_file(file_path)
 
     phase_test = PhaseModel(data_set)
     data_set.phase = phase_test
@@ -412,7 +412,7 @@ if __name__ == "__main__":
     # Test class
     app = QApplication(sys.argv)
     main_widget = DoubleGraph3DView()
-    x, y, w_s, u_s = main_widget.prepare_data_for_mesh(wrapped, unwrapped, undersampling=3)
+    x, y, w_s, u_s = main_widget.prepare_data_for_mesh(wrapped, unwrapped, undersampling=16)
     main_widget.create_mesh_surface(x, y, w_s, u_s)
     main_widget.setGeometry(100, 100, 800, 700)
     main_widget.add_labels('Wrapped Phase', 'Unwrapped Phase')

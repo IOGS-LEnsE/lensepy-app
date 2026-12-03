@@ -12,6 +12,8 @@ from .camera_widget import *
 from .surface_2D_view import *
 from .double_3d_view import Surface3DView
 from .wavefront_2D3D_view import Wavefront3D, Wavefront2D, ViewLink
+from .surface2D import Surface2D
+from .surface3D import Surface3D
 from .image_cross_sections import ImageCrossSections
 from PyQt6.QtWidgets import QWidget, QHBoxLayout
 from PyQt6.QtCore import Qt

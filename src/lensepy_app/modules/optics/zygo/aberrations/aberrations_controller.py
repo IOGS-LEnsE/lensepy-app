@@ -33,7 +33,7 @@ class ZygoAberrationsController(TemplateController):
         '''
         TO DELETE
         '''
-        file_path = '../lensepy-data/optics/zygo/test3.mat'
+        file_path = '../lensepy-data/optics/zygo/test4.mat'
         data_set = DataSet()
         data_set.load_images_set_from_file(file_path)
         data_set.load_masks_from_file(file_path)
@@ -64,7 +64,6 @@ class ZygoAberrationsController(TemplateController):
         self.manager.variables['f_number'] = self.params_window.get_f_number()
 
         # Graphical layout
-        ### TO DO  - default colormap in default_parameters
         self.top_left = AnalysisInProgressView(parent=self)
         self.bot_left = QWidget()
         self.bot_right = QWidget()

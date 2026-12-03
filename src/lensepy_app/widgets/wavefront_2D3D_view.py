@@ -240,6 +240,7 @@ class Wavefront3D(_WavefrontBase):
         self._cb_widget = pg.GraphicsLayoutWidget()
         self._cb_widget.setFixedWidth(100)
         self._cb_plot = self._cb_widget.addPlot()
+        self._cb_plot.setMenuEnabled(False)  # No sub menu / options on graph
         self._cb_img = pg.ImageItem()
         self._cb_plot.addItem(self._cb_img)
         self._cb_plot.hideAxis("bottom")
@@ -400,6 +401,7 @@ class Wavefront2D(_WavefrontBase):
     def _build_ui(self):
         self.glw = pg.GraphicsLayoutWidget()
         self.plot = self.glw.addPlot()
+        self.plot.setMenuEnabled(False)  # No sub menu / options on graph
         self.plot.setAspectLocked(True)
         self.plot.setLabel("bottom", "x (pupille normalisée)")
         self.plot.setLabel("left", "y (pupille normalisée)")
@@ -460,7 +462,7 @@ class Wavefront2D(_WavefrontBase):
             padding=0
         )
 
-    def _refresh(self):
+    def _refresh_lines(self):
         W, masque, X, Y, cmap, vmin, vmax = self._donnees_affichage()
 
         # --- Affichage de l'image ---
@@ -495,7 +497,7 @@ class Wavefront2D(_WavefrontBase):
         self.img.setRect(QtCore.QRectF(X.min() - dx / 2, Y.min() - dy / 2, dx * nx, dy * ny))
         self.plot.autoRange()
 
-    def _refresh2(self):
+    def _refresh(self):
         W, masque, X, Y, cmap, vmin, vmax = self._donnees_affichage()
 
         # Hors pupille : NaN (rendu transparent)
@@ -571,6 +573,7 @@ class ViewLink(QObject):
 
         finally:
             self._busy = False
+
 
 
 
