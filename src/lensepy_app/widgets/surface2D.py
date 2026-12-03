@@ -6,15 +6,15 @@ from lensepy_app.appli._app.main_view import ModuleWidget
 
 class Surface2D(ModuleWidget):
     def __init__(
-        self,
-        title="Carte 2D",
-        x_label="Axe X",
-        y_label="Axe Y",
-        cbar_title="Amplitude",
-        colormap="viridis",
-        n_contours=10,
-        background="#1e1e1e",
-        parent=None,
+            self,
+            title="Carte 2D",
+            x_label="Axe X",
+            y_label="Axe Y",
+            cbar_title="Amplitude",
+            colormap="viridis",
+            n_contours=10,
+            background="#1e1e1e",
+            parent=None,
     ):
         super().__init__(parent=parent)
         self._colormap = pg.colormap.get(colormap)
@@ -49,7 +49,7 @@ class Surface2D(ModuleWidget):
         # --- Vue 2D ---
         self.plot_widget = pg.PlotWidget()
         self.plot_item = self.plot_widget.getPlotItem()
-        self.plot_item.setAspectLocked(True)  # Respecte le ratio physique X/Y
+        self.plot_item.setAspectLocked(True)
         self.plot_item.showGrid(x=True, y=True, alpha=0.25)
         self.plot_item.setLabel("bottom", x_label)
         self.plot_item.setLabel("left", y_label)
@@ -60,7 +60,7 @@ class Surface2D(ModuleWidget):
         self.image_item.setColorMap(self._colormap)
         self.plot_item.addItem(self.image_item)
 
-        # --- Panneau latéral pour la Colorbar (non interactive) ---
+        # --- Panneau latéral pour la Colorbar ---
         self.cbar_widget = pg.GraphicsLayoutWidget()
         self.cbar_widget.setFixedWidth(105)
         content_layout.addWidget(self.cbar_widget, stretch=0)
@@ -73,17 +73,9 @@ class Surface2D(ModuleWidget):
         )
         self.cbar_widget.addItem(self.colorbar)
 
-        # Applique la couleur de fond uniforme sur toute la figure
         self.set_background(background)
 
-    # =========================================================
-    # Méthodes publiques de configuration et mise à jour
-    # =========================================================
-
     def set_background(self, color):
-        """
-        Modifie la couleur de fond de toute la figure (fond global, graphique 2D et colorbar).
-        """
         qcolor = pg.mkColor(color)
         hex_color = qcolor.name()
 
@@ -91,14 +83,12 @@ class Surface2D(ModuleWidget):
         is_light = luminance > 128
         fg_color = "#111111" if is_light else "#f0f0f0"
 
-        # 1. Fond du widget principal et du titre
         self.setAutoFillBackground(True)
         palette = self.palette()
         palette.setColor(QtGui.QPalette.ColorRole.Window, qcolor)
         self.setPalette(palette)
         self.title_label.setStyleSheet(f"color: {fg_color}; background-color: {hex_color};")
 
-        # 2. Fond et axes du PlotWidget 2D
         self.plot_widget.setBackground(qcolor)
         for ax_name in ("bottom", "left", "top", "right"):
             ax = self.plot_item.getAxis(ax_name)
@@ -106,7 +96,6 @@ class Surface2D(ModuleWidget):
             ax.setTextPen(fg_color)
             ax.label.setDefaultTextColor(pg.mkColor(fg_color))
 
-        # 3. Fond et texte de la Colorbar
         self.cbar_widget.setBackground(qcolor)
         cbar_axis = self.colorbar.getAxis("right")
         cbar_axis.setPen(fg_color)
@@ -114,21 +103,22 @@ class Surface2D(ModuleWidget):
         cbar_axis.label.setDefaultTextColor(pg.mkColor(fg_color))
 
     def set_data(self, Z, auto_range=True, x_axis=None, y_axis=None):
-        """Met à jour la carte 2D et recalcule les courbes de niveau."""
+        """Met à jour la carte 2D et recalcule les courbes de niveau proprement."""
         if x_axis is None or y_axis is None:
             self._x = np.linspace(-1, 1, Z.shape[1])
             self._y = np.linspace(-1, 1, Z.shape[0])
         else:
             self._x = np.asarray(x_axis, dtype=np.float32)
             self._y = np.asarray(y_axis, dtype=np.float32)
+
         self._Z = np.asarray(Z, dtype=np.float32)
 
         from scipy.ndimage import gaussian_filter
         self._Z = gaussian_filter(self._Z, sigma=1.5)
 
-
         x_min, x_max = float(self._x[0]), float(self._x[-1])
         y_min, y_max = float(self._y[0]), float(self._y[-1])
+
         rect = QtCore.QRectF(x_min, y_min, x_max - x_min, y_max - y_min)
 
         self.image_item.setImage(self._Z, autoLevels=False)
@@ -140,45 +130,33 @@ class Surface2D(ModuleWidget):
             self.colorbar.setLevels((self._z_min, self._z_max))
 
         self.image_item.setLevels((self._z_min, self._z_max))
-        self._update_contours(rect)
+        self._update_contours()
 
     def set_title(self, title: str):
-        """Modifie le titre principal du graphique."""
         self.title_label.setText(title)
 
     def set_colorbar_title(self, title: str):
-        """Modifie le titre unique de la barre de couleurs."""
         self.colorbar.setLabel("right", text=title)
 
     def set_color_range(self, vmin: float, vmax: float):
-        """Modifie l'intervalle (range) de la colorbar et met à jour l'image."""
         self._z_min = float(vmin)
         self._z_max = float(vmax)
         self.colorbar.setLevels((self._z_min, self._z_max))
         self.image_item.setLevels((self._z_min, self._z_max))
 
     def set_axis_labels(self, x_label=None, y_label=None):
-        """Modifie les labels des axes X et Y."""
         if x_label is not None:
             self.plot_item.setLabel("bottom", x_label)
         if y_label is not None:
             self.plot_item.setLabel("left", y_label)
 
     def set_n_contours(self, n_contours: int):
-        """Modifie le nombre de courbes de niveau et les redessine."""
         self._n_contours = max(0, int(n_contours))
         if self._Z is not None:
-            x_min, x_max = float(self._x[0]), float(self._x[-1])
-            y_min, y_max = float(self._y[0]), float(self._y[-1])
-            rect = QtCore.QRectF(x_min, y_min, x_max - x_min, y_max - y_min)
-            self._update_contours(rect)
+            self._update_contours()
 
-    # =========================================================
-    # Méthodes internes de rendu
-    # =========================================================
-
-    def _update_contours(self, rect: QtCore.QRectF):
-        """Génère les isolignes 2D directement alignées avec l'image."""
+    def _update_contours(self):
+        """Génère les isolignes en utilisant scikit-image pour un rendu propre et sans artéfacts."""
         for item in self._contour_items:
             self.plot_item.removeItem(item)
         self._contour_items.clear()
@@ -191,27 +169,32 @@ class Surface2D(ModuleWidget):
             return
 
         levels = np.linspace(z_min, z_max, self._n_contours + 2)[1:-1]
-        nx, ny = self._Z.shape
-        sx = rect.width() / max(1, nx - 1)
-        sy = rect.height() / max(1, ny - 1)
-
         pen = pg.mkPen(color=self._contour_color, width=1.2)
 
+        try:
+            from skimage.measure import find_contours
+        except ImportError:
+            print("Avertissement : scikit-image n'est pas installé. Les isocontours sont désactivés.")
+            return
+
         for level in levels:
-            iso = pg.IsocurveItem(data=self._Z, level=level, pen=pen)
-            # Mise à l'échelle et translation des coordonnées pixels -> coordonnées (x, y)
-            tr = QtGui.QTransform()
-            tr.translate(rect.x(), rect.y())
-            tr.scale(sx, sy)
-            iso.setTransform(tr)
-            iso.setZValue(10)  # Toujours au-dessus de l'image
-            self.plot_item.addItem(iso)
-            self._contour_items.append(iso)
+            # find_contours renvoie une liste de contours (chemins de coordonnées d'indices de matrice)
+            contours = find_contours(self._Z, level)
+            for contour in contours:
+                # contour[:, 0] = indices de lignes (axe Y), contour[:, 1] = indices de colonnes (axe X)
+                row_idxs = contour[:, 0]
+                col_idxs = contour[:, 1]
+
+                # Conversion robuste des indices de pixels vers les coordonnées physiques réelles (x, y)
+                x_coords = np.interp(col_idxs, np.arange(len(self._x)), self._x)
+                y_coords = np.interp(row_idxs, np.arange(len(self._y)), self._y)
+
+                curve = pg.PlotCurveItem(x_coords, y_coords, pen=pen)
+                curve.setZValue(10)
+                self.plot_item.addItem(curve)
+                self._contour_items.append(curve)
 
 
-# =========================================================
-# Exemple d'utilisation
-# =========================================================
 if __name__ == "__main__":
     app = pg.mkQApp("Test Wavefront2D")
 
@@ -220,7 +203,7 @@ if __name__ == "__main__":
     y = np.linspace(-8, 8, n)
     X, Y = np.meshgrid(x, y, indexing="ij")
     R = np.hypot(X, Y) + 1e-6
-    Z = 3.5 * np.sin(R) / R + 0.04 * (X**2 - Y**2)
+    Z = 3.5 * np.sin(R) / R + 0.04 * (X ** 2 - Y ** 2)
 
     widget = Surface2D(
         title="Carte de phase 2D",
@@ -232,14 +215,14 @@ if __name__ == "__main__":
         background="#181c24",
     )
     widget.resize(850, 720)
-    widget.set_data(x, y, Z)
 
-    # Modifications dynamiques identiques à Wavefront3D :
+    widget.set_data(Z, x_axis=x, y_axis=y)
+
     widget.set_title("Front d'onde mesuré - Pupille 16 mm (2D)")
     widget.set_colorbar_title("OPD (waves)")
     widget.set_color_range(-1.5, 3.0)
     widget.set_n_contours(8)
-    widget.set_background("#20242c")  # Fonctionne aussi avec "white"
+    widget.set_background("#20242c")
 
     widget.show()
     app.exec()

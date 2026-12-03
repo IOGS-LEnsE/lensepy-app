@@ -11,6 +11,7 @@ from lensepy_app import *
 from lensepy_app.appli import *
 from lensepy_app.widgets import Surface2DView
 from lensepy_app.widgets import Surface2D, Surface3D, Wavefront2D
+from lensepy.images.conversion import downsample_and_upscale
 from lensepy_app.widgets.objects import *
 from lensepy_app.widgets.image_cross_sections import *
 from PyQt6.QtWidgets import (
@@ -84,7 +85,7 @@ class PSFInProgressView(ModuleWidget):
 
 class SurfaceOptionsView(ModuleWidget):
 
-    def __init__(self, parent=None, colormap='plasma'):
+    def __init__(self, parent=None, colormap='viridis'):
         super().__init__(parent=parent)
         self.colormap = colormap
         self.main_layout = QHBoxLayout()
@@ -107,15 +108,15 @@ class SurfaceOptionsView(ModuleWidget):
                 title=translate('unwrapped_2D_surface'),
                 parent=self.controller,
                 colormap=self.colormap,
+                n_contours=5,
                 cbar_title=translate('phase_z_label'),
             )
-            # 2. Remplacer l'ancien QWidget vide dans le layout
             self.main_layout.replaceWidget(self.surface, new_surface)
             self.surface.deleteLater()
             self.surface = new_surface
-
-        # 3. Injecter les données
-        self.surface.set_data(surface)
+        # Downsampling
+        new_surface, _ = downsample_and_upscale(surface, 8)
+        self.surface.set_data(new_surface)
 
 
 class OptionsView(ModuleWidget):

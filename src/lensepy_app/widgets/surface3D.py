@@ -17,6 +17,7 @@ class Surface3D(ModuleWidget):
         colormap="viridis",
         n_contours=10,
         background="#1e1e1e",
+        distance=10,
         parent=None,
     ):
         super().__init__(parent=parent)
@@ -51,7 +52,7 @@ class Surface3D(ModuleWidget):
 
         # --- Vue 3D ---
         self.view = gl.GLViewWidget()
-        self.view.setCameraPosition(distance=28, elevation=32, azimuth=45)
+        self.view.setCameraPosition(distance=distance, elevation=32, azimuth=45)
         content_layout.addWidget(self.view, stretch=4)
 
         # Grille et axes 3D
