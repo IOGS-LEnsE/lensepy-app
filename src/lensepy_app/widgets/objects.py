@@ -894,19 +894,21 @@ class LabelWidget(ModuleWidget):
 
         if size == '':
             MINIMUM_WIDTH = 75
+            MINIMUM_WIDTH2 = 30
         else:
             MINIMUM_WIDTH = 40
+            MINIMUM_WIDTH2 = 20
 
         layout = QHBoxLayout()
 
         self.label = QLabel(title)
-        #self.label.setStyleSheet(style_L)
+        self.label.setStyleSheet(STYLE_L[self.global_theme][self.global_mode])
         self.text = QLabel(value)
-        #self.text.setStyleSheet(style_T)
+        self.text.setStyleSheet(STYLE_T[self.global_theme][self.global_mode])
         self.text.setMinimumWidth(MINIMUM_WIDTH)
         self.text.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.unit = QLabel(unit)
-        self.unit.setMinimumWidth(MINIMUM_WIDTH//2)
+        self.unit.setMinimumWidth(MINIMUM_WIDTH2)
         layout.addWidget(self.label)
         layout.addWidget(self.text)
         layout.addWidget(self.unit)

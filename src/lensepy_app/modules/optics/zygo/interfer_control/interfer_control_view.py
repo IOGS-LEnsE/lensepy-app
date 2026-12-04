@@ -13,6 +13,7 @@ from lensepy import translate, is_float
 from lensepy_app import *
 from lensepy_app.appli import *
 from lensepy_app.widgets.widget_editline import LineEditView
+from lensepy_app.widgets import LabelWidget
 from PyQt6.QtWidgets import (
     QLabel, QCheckBox, QPushButton, QHBoxLayout, QVBoxLayout,
     QApplication, QFileDialog, QMessageBox
@@ -175,42 +176,6 @@ class PVRMSView(ModuleWidget):
         """
         self.pv_label.set_value('', '')
         self.rms_label.set_value('', '')
-
-
-class LabelWidget(ModuleWidget):
-
-    def __init__(self, title='', value='', unit='', parent=None, size=''):
-        super().__init__(parent=parent)
-
-        if size == '':
-            style_L = styleL
-            style_T = styleT
-            MINIMUM_WIDTH = 75
-            MINIMUM_WIDTH2 = 30
-        else:
-            style_L = styleL_s
-            style_T = styleT_s
-            MINIMUM_WIDTH = 40
-            MINIMUM_WIDTH2 = 20
-
-        layout = QHBoxLayout()
-
-        self.label = QLabel(title)
-        self.label.setStyleSheet(STYLE_L[self.global_theme][self.global_mode])
-        self.text = QLabel(value)
-        self.text.setStyleSheet(STYLE_T[self.global_theme][self.global_mode])
-        self.text.setMinimumWidth(MINIMUM_WIDTH)
-        self.text.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.unit = QLabel(unit)
-        self.unit.setMinimumWidth(MINIMUM_WIDTH2)
-        layout.addWidget(self.label)
-        layout.addWidget(self.text)
-        layout.addWidget(self.unit)
-        self.setLayout(layout)
-
-    def set_value(self, value, unit=''):
-        self.text.setText(str(value))
-        self.unit.setText(unit)
 
 
 class SurfaceChoiceView(ModuleWidget):

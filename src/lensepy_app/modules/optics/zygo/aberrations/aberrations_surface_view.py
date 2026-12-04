@@ -12,15 +12,13 @@ from lensepy import translate
 from lensepy.utils.images import zoom_image_square, crop_square_radius
 from lensepy_app import *
 from lensepy_app.appli import *
-from lensepy_app.widgets import Wavefront2D, Wavefront3D, ViewLink
+from lensepy_app.widgets import Wavefront2D, Wavefront3D, ViewLink, LabelWidget
 from lensepy_app.modules.optics.zygo.interfer_control.interfer_control_view import PVRMSView
 from lensepy_app.widgets.objects import *
-from lensepy_app.appli._app.main_view import get_disp_mode
+from lensepy.optics.zygo.phase import process_statistics_surface
 from PyQt6.QtWidgets import (
-    QDialog, QLabel, QCheckBox, QPushButton, QVBoxLayout, QHBoxLayout, QWidget,
-    QVBoxLayout, QGridLayout,
-    QApplication,
-    QTableWidget, QTableWidgetItem, QFileDialog, QMessageBox, QSlider
+    QLabel, QHBoxLayout, QWidget, QVBoxLayout,
+    QApplication
 )
 from PyQt6 import sip
 
@@ -78,7 +76,7 @@ class SecondResultsWidget(ModuleWidget):
 
         self.main_layout = QVBoxLayout()
         self.setLayout(self.main_layout)
-
+        self.last_selection = 0
 
         # Chart selection
         display_options_values_tr = [translate(x)
@@ -97,18 +95,14 @@ class SecondResultsWidget(ModuleWidget):
         self.chart_select_combo.selection_idx_changed.connect(self.handle_selection_changed)
 
     def _replace_results_widget(self, new_widget):
-        # 1. Retirer l'ancien widget du layout
         if self.results_widget is not None and not sip.isdeleted(self.results_widget):
             self.main_layout.removeWidget(self.results_widget)
             self.results_widget.deleteLater()  # Libère la mémoire
-
-        # 2. Mettre à jour la référence
         self.results_widget = new_widget
-
-        # 3. Ajouter le nouveau widget au layout
-        # On l'insère à l'index 1 pour qu'il soit toujours sous le ComboBox (index 0)
-        # et au-dessus du stretch (dernier index)
         self.main_layout.insertWidget(1, self.results_widget)
+
+    def update_data(self):
+        self.handle_selection_changed(self.last_selection)
 
     def handle_selection_changed(self, value):
         """
@@ -119,6 +113,7 @@ class SecondResultsWidget(ModuleWidget):
             'ftm_slice',
             'circled_energy'
         """
+        self.last_selection = value
         wavelength = float(self.controller.get_variables('wavelength')) * 1e-9
         pad_factor = float(self.controller.get_variables('pad_factor'))
         f_number = float(self.controller.get_variables('f_number'))
@@ -132,7 +127,7 @@ class SecondResultsWidget(ModuleWidget):
         if display_options_values[value] == 'results':
             widget = self._display_results()
         elif display_options_values[value] == 'surface_slice':
-            widget = QWidget()
+            widget = self._display_surface_slice()
         elif display_options_values[value] == 'psf_slice':
             widget = self._display_psf_slice(x_ax_surface, max=True)
         elif display_options_values[value] == 'ftm_slice':
@@ -156,6 +151,11 @@ class SecondResultsWidget(ModuleWidget):
 
     def _display_results(self):
         widget = ResultsWidget(parent=self.controller)
+        surface = self.get_variables('phase_results')['surface']
+        pv, rms = process_statistics_surface(surface)
+        widget.set_pv_rms(pv, rms)
+        strehl = widget.get_variables('psf_results')['strehl']
+        widget.set_strehl_ratio(strehl)
         return widget
 
     def _display_psf_slice(self, axis=None, max=False):
@@ -181,10 +181,10 @@ class SecondResultsWidget(ModuleWidget):
             y_max = N_zoom//2
         psf_c_line = psf_c[y_max, :]
         psf_p_line = psf_p[N_zoom//2, :]
-        strehl_ratio = self.controller.get_variables('psf_results')['strehl']
+        strehl_ratio = self.get_variables('psf_results')['strehl']
         data = [strehl_ratio*psf_c_line, psf_p_line]
         # Display
-        widget = XYChartWidget(parent=self.controller, title=translate('psf_slice_title'))
+        widget = XYChartWidget(parent=self.controller)
         theme = self.controller.get_config('global_theme')
         widget.set_background(IMAGE_BG[theme])
         x_label = translate('x_axis_in_um')
@@ -194,6 +194,59 @@ class SecondResultsWidget(ModuleWidget):
                    translate('perfect_psf_slice_label')]
         widget.set_legend(legends)
 
+        return widget
+
+    def _display_ftm_slice(self, axis=None):
+        ftm = self.get_variables('psf_results')['ftm']
+        ftm_p = self.get_variables('psf_results')['ftm_perfect']
+        # Axis construction (no zoom)
+        N_size = ftm.shape[0]
+        coeff = 1.5
+        if axis is not None:
+            x_axis = axis[N_size//2:int(coeff*N_size//2)]
+        else:
+            x_axis = np.linspace(0, int(coeff*N_size//2) - 1, int(coeff*N_size//2))
+        ftm_c_line = ftm[N_size//2, N_size//2:int(coeff*N_size//2)]
+        ftm_p_line = ftm_p[N_size//2, N_size//2:int(coeff*N_size//2)]
+        data = [ftm_c_line, ftm_p_line]
+        # Display
+        widget = XYChartWidget(parent=self.controller)
+        widget.set_background(IMAGE_BG[self.global_theme])
+        x_label = translate('x_axis_in_freq')
+        widget.set_colors(['white', 'orange'])
+        widget.set_data(x_axis, data, x_label=x_label, y_label=translate('y_axis_norm'))
+        legends = [translate('real_ftm_slice_label'),
+                   translate('perfect_ftm_slice_label')]
+        widget.set_legend(legends)
+        return widget
+
+    def _display_circled_energy(self, axis=None):
+        circ_c, circ_p = self.get_variables('psf_results')['circled_energy']
+
+        x_axis = np.linspace(0, len(circ_c)-1, len(circ_c))
+        # Display
+        widget = XYChartWidget(parent=self.controller)
+        widget.set_background(IMAGE_BG[self.global_theme])
+        x_label = translate('x_axis_in_um')
+        widget.set_colors(['white', 'orange'])
+        widget.set_data(x_axis, [circ_c, circ_p], x_label=x_label, y_label=translate('y_axis_norm'))
+        legends = [translate('real_psf_slice_label'),
+                   translate('perfect_psf_slice_label')]
+        widget.set_legend(legends)
+        return widget
+
+    def _display_surface_slice(self, axis=None):
+        surface = self.get_variables('phase_results')['surface_corr']
+        n_y, n_x = surface.shape
+        x_axis = np.linspace(-n_x//2, n_x//2 -1, n_x)
+        # Display
+        widget = XYChartWidget(parent=self.controller)
+        widget.set_background(IMAGE_BG[self.global_theme])
+        x_label = translate('x_axis_in_pixel')
+        widget.set_colors(['white'])
+        widget.set_data(x_axis, surface[n_x//2, :], x_label=x_label, y_label=translate('y_axis_lambda'))
+        legends = [translate('surface_slice')]
+        widget.set_legend(legends)
         return widget
 
 

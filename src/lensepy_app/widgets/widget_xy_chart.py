@@ -56,7 +56,7 @@ class XYChartWidget(ModuleWidget):
         Modify the background color of the widget.
     """
 
-    def __init__(self, parent=None, title=''):
+    def __init__(self, parent=None, title='', info=False):
         """
         Initialisation of the time-dependent chart.
         """
@@ -66,16 +66,23 @@ class XYChartWidget(ModuleWidget):
         self.nb_data = 0
 
         # Title label
-        self.title_label = QLabel(self.title)
-        self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.title_label.setStyleSheet(STYLE_H1[self.global_theme][self.global_mode])
+        if title != '':
+            self.title_label = QLabel(self.title)
+            self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.title_label.setStyleSheet(STYLE_H1[self.global_theme][self.global_mode])
+        else:
+            self.title_label = None
 
         # Option label
-        self.info_label = QLabel('')
-        self.info_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.info_label.setStyleSheet(STYLE_H3[self.global_theme][self.global_mode])
+        if info:
+            self.info_label = QLabel('')
+            self.info_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            self.info_label.setStyleSheet(STYLE_H3[self.global_theme][self.global_mode])
+        else:
+            self.info_label = None
 
         self.plot_chart_widget = PlotWidget()  # pyQtGraph widget
+        self.plot_chart_widget.getPlotItem().setMenuEnabled(False)  # No right-click menu
         # Create Numpy array for X and Y data
         self.plot_x_data = np.array([])
         self.plot_y_data = np.array([])
@@ -89,9 +96,11 @@ class XYChartWidget(ModuleWidget):
         self.brush = mkBrush(ORANGE_IOGS)
         self.plot_chart = self.plot_chart_widget.plot([0], pen=self.pen[0])
 
-        self.layout.addWidget(self.title_label)
+        if title != '':
+            self.layout.addWidget(self.title_label)
         self.layout.addWidget(self.plot_chart_widget)
-        self.layout.addWidget(self.info_label)
+        if info:
+            self.layout.addWidget(self.info_label)
         self.setLayout(self.layout)
 
     def set_data(self, x_axis, y_axis, x_label: str = '', y_label: str = ''):
@@ -277,8 +286,9 @@ class XYChartWidget(ModuleWidget):
 
         :param title: Title of the chart.
         """
-        self.title = title
-        self.title_label.setText(self.title)
+        if self.title_label is not None:
+            self.title = title
+            self.title_label.setText(self.title)
 
     def set_information(self, infos: str):
         """
@@ -287,7 +297,8 @@ class XYChartWidget(ModuleWidget):
 
         :param infos: Informations to display.
         """
-        self.info_label.setText(infos)
+        if self.info_label is not None:
+            self.info_label.setText(infos)
 
     def set_background(self, css_color: str):
         """

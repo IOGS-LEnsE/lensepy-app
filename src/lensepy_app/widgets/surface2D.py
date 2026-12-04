@@ -47,6 +47,7 @@ class Surface2D(ModuleWidget):
 
         # --- Vue 2D ---
         self.plot_widget = pg.PlotWidget()
+        self.plot_widget.setMenuEnabled(False)
         self.plot_item = self.plot_widget.getPlotItem()
         self.plot_item.setAspectLocked(True)
         self.plot_item.showGrid(x=True, y=True, alpha=0.25)

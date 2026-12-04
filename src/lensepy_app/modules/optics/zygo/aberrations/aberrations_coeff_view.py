@@ -344,6 +344,7 @@ class CoefficientsValueView(ModuleWidget):
         for k in range(self.number+1):
             gauge = LabelValueWidget(title=f'C{k}', value='0', ratio=0.3, parent=self.controller,
                                      tooltip=f'Coef {k} (order = {coeff_order[k]})')
+            gauge.setStyleSheet(STYLE_H3[self.global_theme][self.global_mode])
             gauge.setMinimumWidth(width // 20)
             line = int(coeff_order[k]/2)
             if line in cols:

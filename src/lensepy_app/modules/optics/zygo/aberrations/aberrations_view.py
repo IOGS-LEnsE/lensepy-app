@@ -64,30 +64,6 @@ class AnalysisInProgressView(ModuleWidget):
         self.label.repaint()
 
 
-class PSFInProgressView(ModuleWidget):
-    """Analysis in progress."""
-    def __init__(self, parent=None):
-        super().__init__(parent=parent)
-        layout = QVBoxLayout()
-        self.text = translate('psf_in_progress')
-        self.label = QLabel(self.text)
-        self.label.setStyleSheet(STYLE_H2[self.global_theme][self.global_mode])
-        layout.addWidget(self.label)
-        self.setLayout(layout)
-
-    def update_text(self, step: 0):
-        self.text = translate('psf_in_progress')
-        if step >= 1:
-            self.text += '\n'+translate('psf_phase_ok')
-        if step >= 2:
-            self.text += '\n'+translate('ftm_strehl_ok')
-        if step >= 3:
-            self.text += '\n'+translate('circled_energy_ok')
-
-        self.label.setText(self.text)
-        self.label.repaint()
-
-
 class SurfaceOptionsView(ModuleWidget):
 
     def __init__(self, parent=None, colormap='viridis'):
@@ -121,66 +97,6 @@ class SurfaceOptionsView(ModuleWidget):
         # Downsampling
         new_surface, _ = downsample_and_upscale(surface, 8)
         self.surface.set_data(new_surface)
-
-
-class OptionsView(ModuleWidget):
-
-    selection_changed = pyqtSignal(str, str)
-
-    def __init__(self, parent=None):
-        super().__init__(parent=parent)
-
-        layout = QVBoxLayout()
-        self.setLayout(layout)
-        display_options_values_tr = [translate(x)
-                                     for x in display_options_values]
-
-        self.top_right_option = ComboBoxBloc(translate('top_right_option'),
-                                             display_options_values_tr,
-                                             parent=self.controller,
-                                             default=False,
-                                             vertical=True)
-        self.bot_right_option = ComboBoxBloc(translate('bot_right_option'),
-                                             display_options_values_tr,
-                                             parent=self.controller,
-                                             default=False,
-                                             vertical=True)
-        self.info_option = PSFInProgressView(parent=self.controller)
-
-        layout.addWidget(self.top_right_option)
-        self.top_right_option.hide()
-        layout.addWidget(make_hline())
-        layout.addWidget(self.bot_right_option)
-        self.bot_right_option.hide()
-        layout.addStretch()
-        layout.addWidget(self.info_option)
-
-        # Signals
-        self.top_right_option.selection_changed.connect(self.handle_selection_changed)
-        self.bot_right_option.selection_changed.connect(self.handle_selection_changed)
-
-    def set_visible(self, step, value=True):
-        if value:
-            self.top_right_option.show()
-            self.bot_right_option.show()
-            self.info_option.hide()
-        else:
-            self.top_right_option.hide()
-            self.bot_right_option.hide()
-            self.update_info(step)
-
-    def update_info(self, step):
-        self.info_option.show()
-        self.info_option.update_text(step)
-
-    def handle_selection_changed(self):
-        sender = self.sender()
-        if sender == self.top_right_option:
-            value = sender.get_text()
-            self.selection_changed.emit('top', value)
-        elif sender == self.bot_right_option:
-            value = sender.get_text()
-            self.selection_changed.emit('bot', value)
 
 
 class MainGraphView(ModuleWidget):
@@ -217,7 +133,6 @@ class MainGraphView(ModuleWidget):
         self.handle_selection_changed(self.last_selection)
 
     def handle_selection_changed(self, value):
-        print(f'handle_selection_changed: {value}')
         self.last_selection = value
         wavelength = float(self.controller.get_variables('wavelength')) * 1e-9
         N_size = self.controller.get_variables('psf_results')['psf'].shape[0]
@@ -314,8 +229,7 @@ class MainGraphView(ModuleWidget):
         else:
             x_axis = np.linspace(0, N_size-1, N_size)
         # Display
-        widget = ImageCrossSections(parent=self.controller, cmap=self.colormap,
-                                    title=translate('psf_and_slice_title'))
+        widget = ImageCrossSections(parent=self.controller, cmap=self.colormap)
         widget.set_data(psf_c, max=True)
         widget.set_x_axis(x_axis, label=translate('x_axis_in_um'))
         widget.set_y_axis(x_axis, label=translate('x_axis_in_um'))
@@ -326,7 +240,7 @@ class MainGraphView(ModuleWidget):
 
         x_axis = np.linspace(0, len(circ_c)-1, len(circ_c))
         # Display
-        widget = XYChartWidget(parent=self.controller, title=translate('circled_energy_title'))
+        widget = XYChartWidget(parent=self.controller)
         widget.set_background(IMAGE_BG[self.global_theme])
         x_label = translate('x_axis_in_um')
         widget.set_colors(['white', 'orange'])
@@ -362,7 +276,7 @@ class MainGraphView(ModuleWidget):
         strehl_ratio = self.get_variables('psf_results')['strehl']
         data = [strehl_ratio*psf_c_line, psf_p_line]
         # Display
-        widget = XYChartWidget(parent=self.controller, title=translate('psf_slice_title'))
+        widget = XYChartWidget(parent=self.controller)
         widget.set_background(IMAGE_BG[self.global_theme])
         x_label = translate('x_axis_in_um')
         widget.set_colors(['white', 'orange'])
@@ -387,8 +301,7 @@ class MainGraphView(ModuleWidget):
         else:
             x_axis = np.linspace(0, N_size-1, N_size)
         # Display
-        widget = Wavefront2D(translate('psf_only_title'),
-                             parent=self.controller, colormap=self.colormap)
+        widget = Wavefront2D(translate('psf_only_title'), colormap=self.colormap)
         widget.set_x_label(translate('x_axis_in_um'))
         widget.set_y_label(translate('x_axis_in_um'))
         widget.set_data(psf_c, x_axis=x_axis, y_axis=x_axis)
@@ -408,8 +321,7 @@ class MainGraphView(ModuleWidget):
         else:
             x_axis = np.linspace(0, N_size-1, N_size)
 
-        widget = Wavefront2D(translate('psf_only_title'),
-                             parent=self.controller, colormap=self.colormap)
+        widget = Wavefront2D(parent=self.controller, colormap=self.colormap)
         widget.set_x_label(translate('x_axis_in_um'))
         widget.set_y_label(translate('x_axis_in_um'))
         widget.set_data(np.log(psf_c+0.01), x_axis=x_axis, y_axis=x_axis)
@@ -417,16 +329,14 @@ class MainGraphView(ModuleWidget):
 
     def _display_ftm_and_slice(self, axis=None):
         ftm = self.get_variables('psf_results')['ftm']
-        widget = ImageCrossSections(parent=self.controller, cmap='gray',
-                                    title=translate('ftm_and_slice_title'))
+        widget = ImageCrossSections(parent=self.controller, cmap='gray')
         widget.set_data(ftm)
         widget.set_color_map('gray')
         return widget
 
     def _display_ftm_only(self, axis=None):
         ftm = self.get_variables('psf_results')['ftm']
-        widget = Wavefront2D(translate('ftm_only_title'),
-                             parent=self.controller, colormap='gray')
+        widget = Wavefront2D(parent=self.controller, colormap='gray')
         N_size = ftm.shape[0]
         if axis is not None:
             x_axis = axis
@@ -451,7 +361,7 @@ class MainGraphView(ModuleWidget):
         ftm_p_line = ftm_p[N_size//2, N_size//2:int(coeff*N_size//2)]
         data = [ftm_c_line, ftm_p_line]
         # Display
-        widget = XYChartWidget(parent=self.controller, title=translate('ftm_slice_title'))
+        widget = XYChartWidget(parent=self.controller)
         widget.set_background(IMAGE_BG[self.global_theme])
         x_label = translate('x_axis_in_freq')
         widget.set_colors(['white', 'orange'])
@@ -467,7 +377,6 @@ class MainGraphView(ModuleWidget):
         new_surface, _ = downsample_and_upscale(surface, 8)
         # Display
         widget = Wavefront3D(
-                title=translate('unwrapped_3D_surface'),
                 parent=self.controller,
                 colormap=self.colormap,
                 initial_distance=5
@@ -481,7 +390,6 @@ class MainGraphView(ModuleWidget):
         new_surface, _ = downsample_and_upscale(surface, 8)
         # Display
         widget = Surface3D(
-                title=translate('unwrapped_3D_surface'),
                 parent=self.controller,
                 colormap=self.colormap,
                 distance=5,

@@ -189,7 +189,7 @@ class ZygoAberrationsController(TemplateController):
             self.update()
         else:
             self.top_left = SurfaceOptionsView(parent=self)
-            self.bot_left = QWidget()
+            self.bot_left = SecondResultsWidget(parent=self)
             self.bot_zernike = CoefficientsView(parent=self, number=self.nb_coeff)
             self.update()
 
@@ -224,14 +224,13 @@ class ZygoAberrationsController(TemplateController):
 
     def display_results_psf(self, results):
         self.psf_processing = False
-        self.manager.variables['psf_results'] = results
+        self.set_variables('psf_results', results)
         ## Display
         self.processing(False)
         #self._replace_top_right_widget(MainGraphView(parent=self))
         self.bot_zernike.set_enabled(True)
-        strehl_ratio = results['strehl']
-        self.bot_left.update_results(strehl=strehl_ratio)
         self.top_right.update_data()
+        self.bot_left.update_data()
 
 
     def init_view(self):
@@ -417,7 +416,7 @@ class ProcessPSFWorker(Worker):
                 'psf_perfect': self.psf_perfect,
                 'ftm': self.ftm,
                 'ftm_perfect': self.ftm_perfect,
-                'strehl': np.round(self.strehl_ratio, 3),
+                'strehl': np.round(self.strehl_ratio, 6),
                 'circled_energy': self.circled_energy
             }
             self.finished.emit(results)

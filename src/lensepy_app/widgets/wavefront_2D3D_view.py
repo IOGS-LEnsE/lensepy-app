@@ -37,7 +37,7 @@ class _WavefrontBase(ModuleWidget):
     """
     stats_changed = pyqtSignal(float, float)
 
-    def __init__(self, title, parent=None, colormap="viridis", subsample=1,
+    def __init__(self, title='', parent=None, colormap="viridis", subsample=1,
                  subsample_method="moyenne", disp_cmap=True,
                  disp_pvrms=False, label_z=''):
         super().__init__(parent=parent)
@@ -49,9 +49,12 @@ class _WavefrontBase(ModuleWidget):
         self.label_z = label_z
         # Title
         self.title = title
-        self._title_label = QtWidgets.QLabel(self.title)
-        self._title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._title_label.setStyleSheet(STYLE_H1[self.global_theme][self.global_mode])
+        if title != '':
+            self._title_label = QtWidgets.QLabel(self.title)
+            self._title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            self._title_label.setStyleSheet(STYLE_H1[self.global_theme][self.global_mode])
+        else:
+            self._title_label = None
 
         # Données en pleine résolution
         self._W = self._mask = self._X = self._Y = None
@@ -71,8 +74,9 @@ class _WavefrontBase(ModuleWidget):
         raise NotImplementedError
 
     def set_title(self, value):
-        self.title = value
-        self._title_label.setText(value)
+        if self._title_label is not None:
+            self.title = value
+            self._title_label.setText(value)
 
     # --- public API -------------------------------------------------
     def set_data(self, W, mask=None, x_axis=None, y_axis=None):
@@ -209,7 +213,7 @@ class Wavefront3D(_WavefrontBase):
     """Surface 3D OpenGL + barre de couleur + stats. set_z_scale() en plus."""
     view_changed = pyqtSignal()
 
-    def __init__(self, title, parent=None, colormap="viridis", subsample=1,
+    def __init__(self, title='', parent=None, colormap="viridis", subsample=1,
                  subsample_method="moyenne", z_scale=1.0, disp_cmap=True,
                  y_axis_inverted=False, initial_distance=10):
         self._z_scale = z_scale
@@ -255,7 +259,8 @@ class Wavefront3D(_WavefrontBase):
         haut.addWidget(self._cb_widget)
         lay = QtWidgets.QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
-        lay.addWidget(self._title_label)
+        if self._title_label is not None:
+            lay.addWidget(self._title_label)
         lay.addLayout(haut, stretch=1)
         if self.disp_pvrms:
             lay.addWidget(self.label_PV_RMS)
@@ -417,7 +422,8 @@ class Wavefront2D(_WavefrontBase):
 
         lay = QtWidgets.QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
-        lay.addWidget(self._title_label)
+        if self._title_label is not None:
+            lay.addWidget(self._title_label)
         lay.addWidget(self.glw, stretch=1)
         if self.disp_pvrms:
             lay.addWidget(self.label_PV_RMS)

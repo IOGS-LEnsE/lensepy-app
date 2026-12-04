@@ -2,7 +2,6 @@
 
 À faire rapidement
 ==================
-	Mettre à jour les données de mini-results (bot_left) lors d'une correction
 	Revoir tous les axes (avec nouveau calcul PSF/FTM)
 
 Verif IOGS ?
@@ -13,13 +12,13 @@ Verif IOGS ?
 =====================
     Déplacer f_number, wavelength, calcul axes dans PSF (ou Phase ??)
 	Afficher séparément la longueur d’onde, le nombre d’ouverture et l’unité choisie – doit rester toujours visible
-	Avoir la possibilité d’afficher un profil de la surface d’onde (X, Y)
 	Recentrer le masque et changer son rayon après l’avoir défini
-	Calcul des aberrations de Seidel – 3ème ordre
+	Calcul des aberrations de Seidel – 3ème ordre - DANS lensepy.ZERNIKE (à revoir !)
 SA3 = 6√5 C_8-30√7 C_15
 CMA3 = 3√8 √(C_6^2+C_7^2 ) – angle =arctan⁡〖C_7/C_6 〗
 AST3 = √6 √(C_4^2+C_5^2 ) -- – angle =arctan⁡〖C_5/C_4 〗
 SA5=20√7 C_15
+
 
 À envisager plus tard
 =====================
@@ -51,3 +50,6 @@ SA5=20√7 C_15
 	     Menu  || Second graph                ||
 	     ------||-----------------------------||----------------------
 	     Opt.  ||  Zernike Coeff & Results
+
+    Avoir la possibilité d’afficher un profil de la surface d’onde (X, Y)
+	Mettre à jour les données de mini-results (bot_left) lors d'une correction
