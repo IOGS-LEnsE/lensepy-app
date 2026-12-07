@@ -72,6 +72,7 @@ class LEnsEApplication(QApplication):
             self.config['global_theme'] = xml_data.get_parameter_xml('theme')
             self.config['global_mode'] = xml_data.get_parameter_xml('mode')
             self.config['open_gl'] = xml_data.get_parameter_xml('open_gl')
+            self.config['option_menu'] = xml_data.get_parameter_xml('option_menu')
             if self.config['global_theme'] == 'BLACK':
                 self.setPalette(palette)
             self.config['open_gl'] = xml_data.get_parameter_xml('open_gl')

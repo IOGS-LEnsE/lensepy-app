@@ -38,6 +38,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.manager: MainManager = parent
         self.app_logo: LogoLabel = None
+        self.option_menu_widget = QWidget()
         self.menu_container = QWidget()
         self.menu_container.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.menu_layout = QVBoxLayout(self.menu_container)
@@ -54,6 +55,7 @@ class MainWindow(QMainWindow):
         self.bot_left_container = QWidget()
         self.bot_right_container = QWidget()
         self.bot_zernike_container = QWidget()
+        self.option_menu_container = QWidget()
 
         #self.update_containers()
 
@@ -72,6 +74,10 @@ class MainWindow(QMainWindow):
         """
         theme = self.manager.get_config('global_theme')
         mode = self.manager.get_config('global_mode')
+
+        w_width = self.manager.main_window.width()
+        h_width = self.manager.main_window.height()
+
         self.menu_button_list = []
         for element in elements:
             b_title = translate(f'{element}_menu')
@@ -84,8 +90,6 @@ class MainWindow(QMainWindow):
         if self.manager.app_logo != '':
             logo = QPixmap(self.manager.app_logo)
             self.app_logo = LogoLabel(logo)
-            w_width = self.manager.main_window.width()
-            h_width = self.manager.main_window.height()
             self.app_logo.setMinimumHeight(h_width // 4)
             self.app_logo.setMaximumWidth(w_width // 7)
             self.menu_layout.addWidget(self.app_logo)
@@ -95,7 +99,13 @@ class MainWindow(QMainWindow):
             app_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
             app_title.setStyleSheet(STYLE_H2[theme][mode])
             self.menu_layout.addWidget(app_title)
-        self.menu_layout.addStretch()
+            self.menu_layout.addStretch()
+        # Option Menu
+        if self.manager.get_config('option_menu'):
+            self.option_menu_widget = QWidget()
+            self.option_menu_widget.setMinimumHeight(h_width // 2)
+            self.menu_layout.addWidget(self.option_menu_widget)
+            self.menu_layout.addStretch()
         self.update_menu()
 
     def update_menu(self):
@@ -169,6 +179,10 @@ class MainWindow(QMainWindow):
             self.right_layout.addWidget(self.bot_left_container, 1, 0)
         if self.bot_zernike_container:
             self.right_layout.addWidget(self.bot_zernike_container, 2, 0, 1, 2)
+        '''
+        if self.option_menu_container:
+            self.option_menu_widget = self.option_menu_container
+        '''
 
     def update_general_display(self):
         self.general_mode = self.manager.get_config('global_mode')

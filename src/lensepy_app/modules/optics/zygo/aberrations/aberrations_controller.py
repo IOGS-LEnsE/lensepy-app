@@ -32,13 +32,11 @@ class ZygoAberrationsController(TemplateController):
 
         '''
         TO DELETE
-        '''
         file_path = '../../../../lensepy-data/optics/zygo/test4.mat'
         data_set = DataSet()
         data_set.load_images_set_from_file(file_path)
         data_set.load_masks_from_file(file_path)
         self.manager.variables['dataset'] = data_set
-        '''
         END DELETE
         '''
 
@@ -69,6 +67,15 @@ class ZygoAberrationsController(TemplateController):
         self.bot_right = QWidget()
         self.top_right = MainGraphView(parent=self)
         self.bot_zernike = QWidget()
+
+        self.option_menu = QWidget()
+        self.option_menu.setStyleSheet('background:white;')
+        self.option_menu.setMinimumHeight(300)
+        label_test = QLabel('BONJOUR')
+        label_test.setStyleSheet('color:blue;')
+        layout = QVBoxLayout()
+        layout.addWidget(label_test)
+        self.option_menu.setLayout(layout)
 
         # Signals
         self.params_window.window_closed.connect(self.handle_params_window_closed)
@@ -177,7 +184,7 @@ class ZygoAberrationsController(TemplateController):
         self.set_variables('phase_results', results)
         ## Update Local Variables / Results
         self.zernike_coeffs = results['zernike_coeffs']
-        self.params_window.set_phase(self.manager.variables['phase'])
+        self.params_window.set_phase(self.get_variables('phase'))
 
         if first:
             self.top_left.deleteLater()
@@ -231,6 +238,7 @@ class ZygoAberrationsController(TemplateController):
         self.bot_zernike.set_enabled(True)
         self.top_right.update_data()
         self.bot_left.update_data()
+        self.bot_left.update()
 
 
     def init_view(self):
@@ -242,7 +250,6 @@ class ZygoAberrationsController(TemplateController):
         self.bot_zernike.set_enabled(not value)
 
     def handle_results_selection_changed(self, value):
-        print(f'results_selection = {value}')
         results = self.manager.variables['psf_results']
         pv, rms = process_statistics_surface(self.wavefront_disp)
         self.bot_left.update_results(pv, rms, units=LAMBDA)
@@ -314,6 +321,7 @@ class ZygoAberrationsController(TemplateController):
         # Process new PSF
         self.psf_update_pending = True
         self._start_psf_if_needed()
+        self.bot_left.update()
 
     def handle_wavelength_changed(self, value):
         self.manager.variables['wavelength'] = value

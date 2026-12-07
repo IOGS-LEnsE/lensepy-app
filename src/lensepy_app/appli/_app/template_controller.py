@@ -24,6 +24,7 @@ class TemplateController(QObject):
         self.bot_left = QWidget()
         self.bot_right = QWidget()
         self.bot_zernike = QWidget()
+        self.option_menu = QWidget()
         self.destroyed.connect(self.on_destroy)
 
     def init_view(self):
@@ -37,12 +38,15 @@ class TemplateController(QObject):
             self.manager.main_window.bot_right_container.deleteLater()
         if self.manager.main_window.bot_zernike_container is not None:
             self.manager.main_window.bot_zernike_container.deleteLater()
+        if self.manager.main_window.option_menu_container is not None:
+            self.manager.main_window.option_menu_container.deleteLater()
         # Update new containers
         self.manager.main_window.top_left_container = self.top_left
         self.manager.main_window.bot_left_container = self.bot_left
         self.manager.main_window.top_right_container = self.top_right
         self.manager.main_window.bot_right_container = self.bot_right
         self.manager.main_window.bot_zernike_container = self.bot_zernike
+        self.manager.main_window.option_menu_container = self.option_menu
         self.update_view()
 
     def update_view(self):
@@ -97,6 +101,14 @@ class TemplateController(QObject):
         self.bot_zernike = new_widget
         self.manager.main_window.bot_zernike_container = self.bot_zernike
         self.update_view()
+
+    def _replace_option_menu(self, new_widget):
+        if self.option_menu is not None and not sip.isdeleted(self.option_menu):
+            self.option_menu.deleteLater()
+        self.option_menu = new_widget
+        self.manager.main_window.option_menu_container = self.option_menu
+        self.update_view()
+
 
     def handle_controller(self, event):
         """

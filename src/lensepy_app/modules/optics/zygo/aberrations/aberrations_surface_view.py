@@ -72,7 +72,7 @@ class SecondResultsWidget(ModuleWidget):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
 
-        self.displayed_info = translate('results')
+        self.displayed_info = 0
 
         self.main_layout = QVBoxLayout()
         self.setLayout(self.main_layout)
@@ -143,7 +143,7 @@ class SecondResultsWidget(ModuleWidget):
         self.update()
 
     def update_results(self, pv=None, rms=None, strehl=None, units=''):
-        if self.displayed_info == translate('results'):
+        if display_options_values[self.displayed_info] == 'results':
             if pv is not None and rms is not None:
                 self.results_widget.set_pv_rms(pv, rms, units=units)
             if strehl is not None:

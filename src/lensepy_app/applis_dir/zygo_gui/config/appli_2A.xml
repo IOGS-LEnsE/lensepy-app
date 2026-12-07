@@ -12,6 +12,7 @@
     <mode>CLASSIC</mode>
     <theme>BLACK</theme>
     <open_gl>1</open_gl>
+    <option_menu>1</option_menu>
     <contributors>
         <contributor type="main_dev">
             <name>Julien VILLEMEJANE</name>
