@@ -33,7 +33,7 @@ class ZygoAberrationsController(TemplateController):
         '''
         TO DELETE
         '''
-        file_path = '../lensepy-data/optics/zygo/test4.mat'
+        file_path = '../../../../lensepy-data/optics/zygo/test4.mat'
         data_set = DataSet()
         data_set.load_images_set_from_file(file_path)
         data_set.load_masks_from_file(file_path)
