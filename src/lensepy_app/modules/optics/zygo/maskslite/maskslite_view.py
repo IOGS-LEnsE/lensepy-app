@@ -740,12 +740,12 @@ class AddMaskView(ModuleWidget):
         self.check_display_mask.setEnabled(False)
 
         self.button_circ = QPushButton(translate('circular_mask_add'))
-        self.button_circ.setFixedHeight(OPTIONS_BUTTON_HEIGHT[self.global_theme][self.global_mode])
+        self.button_circ.setFixedHeight(BUTTON_HEIGHT[self.global_theme][self.global_mode])
         self.button_circ.setStyleSheet(INACTIVATED_BUTTON[self.global_theme][self.global_mode])
         layout.addWidget(self.button_circ)
 
         self.button_polygon = QPushButton(translate('polygon_mask_add'))
-        self.button_polygon.setFixedHeight(OPTIONS_BUTTON_HEIGHT[self.global_theme][self.global_mode])
+        self.button_polygon.setFixedHeight(BUTTON_HEIGHT[self.global_theme][self.global_mode])
         self.button_polygon.setStyleSheet(INACTIVATED_BUTTON[self.global_theme][self.global_mode])
         layout.addWidget(self.button_polygon)
 

@@ -163,7 +163,7 @@ class ZygoInterferControlController(TemplateController):
         wrapped_array = wrapped.filled(np.nan)
         # Display unwrapped and corrected in 2D
         self.top_left.set_title(translate('wrapped_phase'))
-        self.top_left.set_data(self.unwrapped_phase)
+        self.top_left.set_data(wrapped_array)
 
     def display_2D_unwrapped(self, gain=1):
         """

@@ -32,11 +32,14 @@ class ZygoAberrationsController(TemplateController):
 
         '''
         TO DELETE
+        '''
         file_path = '../../../../lensepy-data/optics/zygo/test4.mat'
+        file_path = '../lensepy-data/optics/zygo/test4.mat'
         data_set = DataSet()
         data_set.load_images_set_from_file(file_path)
         data_set.load_masks_from_file(file_path)
         self.manager.variables['dataset'] = data_set
+        '''
         END DELETE
         '''
 
@@ -58,8 +61,6 @@ class ZygoAberrationsController(TemplateController):
         self.thread = QThread()
         self.worker = None
         self.manager.variables['pad_factor'] = self.params_window.get_padding_value()
-        self.manager.variables['wavelength'] = self.params_window.get_wavelength()
-        self.manager.variables['f_number'] = self.params_window.get_f_number()
 
         # Graphical layout
         self.top_left = AnalysisInProgressView(parent=self)
@@ -68,6 +69,9 @@ class ZygoAberrationsController(TemplateController):
         self.top_right = MainGraphView(parent=self)
         self.bot_zernike = QWidget()
 
+        ##
+        # TEST
+        ##
         self.option_menu = QWidget()
         self.option_menu.setStyleSheet('background:white;')
         self.option_menu.setMinimumHeight(300)
@@ -76,6 +80,9 @@ class ZygoAberrationsController(TemplateController):
         layout = QVBoxLayout()
         layout.addWidget(label_test)
         self.option_menu.setLayout(layout)
+        ##
+        # FIN TEST
+        ##
 
         # Signals
         self.params_window.window_closed.connect(self.handle_params_window_closed)
@@ -88,6 +95,10 @@ class ZygoAberrationsController(TemplateController):
             results = self.get_variables('phase_results')
             self.display_results(results, first=False)
             self.process_PSF()
+
+        # Set F_number / WL to 0 (get real values after second results window displayed)
+        self.set_variables('wavelength', 0)
+        self.set_variables('f_number', 0)
 
     def init_view(self):
         super().init_view()
@@ -202,6 +213,10 @@ class ZygoAberrationsController(TemplateController):
             self.update()
 
         self.bot_zernike.set_enabled(False)
+
+        self.set_variables('wavelength', self.bot_left.get_wavelength())
+        self.set_variables('f_number', self.bot_left.get_f_number())
+
         # Signals
         self.bot_zernike.tilt_changed.connect(self.handle_tilt_changed)
         self.bot_zernike.focus_changed.connect(self.handle_focus_changed)
@@ -431,6 +446,7 @@ class ProcessPSFWorker(Worker):
             # Result
             ## Create all data then send in a dict ??
             results = {
+                'psf_model': self.psf_model,
                 'psf': self.psf,
                 'psf_perfect': self.psf_perfect,
                 'ftm': self.ftm,

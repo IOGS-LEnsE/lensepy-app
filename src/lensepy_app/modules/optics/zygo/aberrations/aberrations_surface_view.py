@@ -71,12 +71,16 @@ class SecondResultsWidget(ModuleWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
-
+        self.last_selection = 0
         self.displayed_info = 0
 
-        self.main_layout = QVBoxLayout()
+        self.main_layout = QHBoxLayout()
         self.setLayout(self.main_layout)
-        self.last_selection = 0
+        self.second_layout = QVBoxLayout()
+        self.results_main_widget = QWidget()
+        self.results_main_widget.setLayout(self.second_layout)
+
+        self.measure_options_widget = MeasureOptionsWidget(parent=self.controller)
 
         # Chart selection
         display_options_values_tr = [translate(x)
@@ -88,18 +92,28 @@ class SecondResultsWidget(ModuleWidget):
         self.chart_select_combo.setStyleSheet(STYLE_COMBOBOX[self.global_theme][self.global_mode])
         self.results_widget = ResultsWidget(self.controller)
 
-        self.main_layout.addWidget(self.chart_select_combo)
-        self.main_layout.addWidget(self.results_widget)
-        self.main_layout.addStretch()
+        self.second_layout.addWidget(self.chart_select_combo)
+        self.second_layout.addWidget(self.results_widget)
+        self.second_layout.addStretch()
+        # Global layout
+        self.main_layout.addWidget(self.measure_options_widget, 1)
+        self.main_layout.addWidget(self.results_main_widget, 4)
         # Signals
         self.chart_select_combo.selection_idx_changed.connect(self.handle_selection_changed)
+        self.measure_options_widget.options_changed.connect(self.handle_options_changed)
+
+    def get_wavelength(self):
+        return self.measure_options_widget.get_wavelength()
+
+    def get_f_number(self):
+        return self.measure_options_widget.get_f_number()
 
     def _replace_results_widget(self, new_widget):
         if self.results_widget is not None and not sip.isdeleted(self.results_widget):
-            self.main_layout.removeWidget(self.results_widget)
+            self.second_layout.removeWidget(self.results_widget)
             self.results_widget.deleteLater()  # Libère la mémoire
         self.results_widget = new_widget
-        self.main_layout.insertWidget(1, self.results_widget)
+        self.second_layout.insertWidget(1, self.results_widget)
 
     def update_data(self):
         self.handle_selection_changed(self.last_selection)
@@ -114,14 +128,15 @@ class SecondResultsWidget(ModuleWidget):
             'circled_energy'
         """
         self.last_selection = value
-        wavelength = float(self.controller.get_variables('wavelength')) * 1e-9
+        psf = self.controller.get_variables('psf_results')['psf_model']
+        wavelength = float(self.controller.get_variables('wavelength'))
         pad_factor = float(self.controller.get_variables('pad_factor'))
         f_number = float(self.controller.get_variables('f_number'))
         N_size = self.controller.get_variables('psf_results')['psf'].shape[0]
+        psf.set_wavelength(wavelength)
+        psf.set_f_number(f_number)
         # Axis construction for PSF
-        # TO CHANGE IF AXIS ARE NOT GOOD !!
-        image_radius = wavelength * f_number
-        x_ax_surface = np.linspace(-N_size // 2, N_size // 2 - 1, N_size) * image_radius / pad_factor * 1e6  # um
+        (x_axis, y_axis), (x_axis_1d, y_axis_1d), unit_label = psf.generate_psf_ftm_axes(axis_type='physical', unit='um')
         # Process depending on top/bot and data to display
         self.displayed_info = value
         if display_options_values[value] == 'results':
@@ -129,18 +144,21 @@ class SecondResultsWidget(ModuleWidget):
         elif display_options_values[value] == 'surface_slice':
             widget = self._display_surface_slice()
         elif display_options_values[value] == 'psf_slice':
-            widget = self._display_psf_slice(x_ax_surface, max=True)
+            widget = self._display_psf_slice(x_axis_1d, max=True)
         elif display_options_values[value] == 'ftm_slice':
             # FOR FTM / CHANGE X AXIS !!
-            widget = self._display_ftm_slice(x_ax_surface)
+            widget = self._display_ftm_slice(x_axis)
         elif display_options_values[value] == 'circled_energy':
             # FOR CIRCLED / CHANGE X AXIS !!
-            widget = self._display_circled_energy(x_ax_surface)
+            widget = self._display_circled_energy(x_axis)
         else:
             widget = QWidget()
         self._replace_results_widget(widget)
         self.selection_changed.emit(value)
         self.update()
+
+    def handle_options_changed(self, index, value):
+        print(f'OPTIONS : {index} = {value}')
 
     def update_results(self, pv=None, rms=None, strehl=None, units=''):
         if display_options_values[self.displayed_info] == 'results':
@@ -274,6 +292,75 @@ class ResultsWidget(ModuleWidget):
 
     def set_strehl_ratio(self, strehl_ratio):
         self.strehl_ratio.set_value(str(strehl_ratio))
+
+
+class MeasureOptionsWidget(ModuleWidget):
+
+    options_changed = pyqtSignal(str, float)
+    def __init__(self, parent=None):
+        super().__init__(parent=parent)
+
+        options_layout = QVBoxLayout()
+        self.setLayout(options_layout)
+        size = '' if self.global_mode == 'CLASSIC' else 's'
+
+        # Title
+        self.title_label = QLabel(translate('meas_options_title'))
+        self.title_label.setStyleSheet(STYLE_H1[self.global_theme][self.global_mode])
+
+        # f_number
+        '''
+        f_number = self.parent.get_variables('f_number') if self.parent.is_variable('f_number')\
+            else self.parent.get_initial_params('f_number') or '4'
+        '''
+        f_number = '4'
+        #self.parent.set_variables('f_number', f_number)
+        self.f_number = LineEditWidget(title=translate('f_number_param'),
+                                       value = f_number, parent=self.controller)
+        # Wavelength
+        '''
+        w_length = self.parent.get_variables('wavelength') if self.parent.is_variable('wavelength') \
+            else self.parent.get_initial_params('wavelength') or '632.8'
+        '''
+        w_length = '632.8'
+        #self.parent.set_variables('wavelength', w_length)
+        self.wavelength = LineEditWidget(title=translate('wavelength_param'),
+                                         value=w_length, units='nm', parent=self.controller)
+
+        # Lambda / nm
+        self.switch_scale = SwitchWidget('\u03BB', 'nm', parent=self.controller)
+
+        options_layout.addStretch()
+        options_layout.addWidget(self.title_label)
+        options_layout.addWidget(self.f_number)
+        options_layout.addWidget(self.wavelength)
+        options_layout.addWidget(self.switch_scale)
+
+        # Signals
+        self.wavelength.edit_finished.connect(self.handle_values_changed)
+        self.f_number.edit_finished.connect(self.handle_values_changed)
+        self.switch_scale.toggled.connect(self.handle_switch_changed)
+
+    def handle_values_changed(self, value):
+        sender = self.sender()
+        new_value = float(value)
+        if sender == self.wavelength:
+            self.options_changed.emit('wavelength', new_value)
+        elif sender == self.f_number:
+            self.options_changed.emit('f_number', new_value)
+
+    def handle_switch_changed(self, value):
+        if value:
+            self.options_changed.emit('nm', 1)
+        else:
+            self.options_changed.emit('nm', 0)
+
+
+    def get_wavelength(self):
+        return float(self.wavelength.get_value())
+
+    def get_f_number(self):
+        return float(self.f_number.get_value())
 
 def main():
     import numpy as np

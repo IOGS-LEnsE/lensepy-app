@@ -48,3 +48,6 @@ phase_z_label;Front d'onde (λ)
 results_chart;Résultats
 results;PV-RMS, Rapport de Strehl...
 surface_slice;Coupe du front d'onde
+wavelength_param;Longueur d'onde
+f_number_param;Nombre d'ouverture
+meas_options_title;Options Mesures

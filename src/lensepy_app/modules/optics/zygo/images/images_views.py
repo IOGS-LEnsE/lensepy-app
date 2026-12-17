@@ -63,6 +63,7 @@ class ImagesOpeningWidget(ModuleWidget):
             self.image_png_saving.emit(file_path)
         else:
             dlg = QMessageBox(self)
+            dlg.setStyleSheet(MESSAGE_BOX[self.global_theme])
             dlg.setWindowTitle("Warning - No File Saved")
             dlg.setText("No Image File was saved...")
             dlg.setStandardButtons(
@@ -83,6 +84,7 @@ class ImagesOpeningWidget(ModuleWidget):
             self.image_mat_saving.emit(file_path)
         else:
             dlg = QMessageBox(self)
+            dlg.setStyleSheet(MESSAGE_BOX[self.global_theme])
             dlg.setWindowTitle("Warning - No File Saved")
             dlg.setText("No MAT File was saved...")
             dlg.setStandardButtons(
@@ -119,6 +121,7 @@ class ImagesOpeningWidget(ModuleWidget):
             return file_path
         else:
             dlg = QMessageBox(self)
+            dlg.setStyleSheet(MESSAGE_BOX[self.global_theme])
             dlg.setWindowTitle("Warning - No File Loaded")
             dlg.setText("No Image File was loaded...")
             dlg.setStandardButtons(

@@ -4,7 +4,7 @@ from PyQt6.QtWidgets import QWidget, QDialog
 
 from lensepy_app.appli._app.template_controller import TemplateController
 from lensepy_app.widgets.image_display_widget import ImageDisplayWidget
-from lensepy_app.modules.optics.fizeau.maskslite.maskslite_view import (
+from lensepy_app.modules.optics.zygo.maskslite.maskslite_view import (
     MasksOptionsView, AddMaskView, MasksView)
 from lensepy.optics.zygo.dataset import MasksSet, DataSet
 from lensepy_app import *
@@ -96,7 +96,8 @@ class ZygoMasksController(TemplateController):
             dialog = MasksView(image, type, help, parent=self)
             result = dialog.exec()
             if result == QDialog.DialogCode.Rejected:
-                message_box('No mask added', 'No mask will be added to the list of masks.')
+                theme = self.manager.controller.get_config('global_theme')
+                message_box('No mask added', 'No mask will be added to the list of masks.', css_style=MESSAGE_BOX[theme])
             else:
                 mask = dialog.mask.copy()
                 # Add mask to the data_set

@@ -2,14 +2,14 @@
 À faire rapidement
 ==================
 	Revoir tous les axes (avec nouveau calcul PSF/FTM - en fonction padding)
+    Déplacer f_number, wavelength, calcul axes dans PSF (ou Phase ??)
+	Ajouter interaction avec f_number...
 	Energie encerclée
 
 
 À faire prochainement
 =====================
-    Déplacer f_number, wavelength, calcul axes dans PSF (ou Phase ??)
-	Afficher séparément la longueur d’onde, le nombre d’ouverture et l’unité choisie – doit rester toujours visible
-	Recentrer le masque et changer son rayon après l’avoir défini (+ affichage + gros du texte)
+	Recentrer le masque et changer son rayon après l’avoir défini
 	Paramètres Padding / Fenetre (taille, choix) + taille des images
 
 	Calcul des aberrations de Seidel – 3ème ordre - DANS lensepy.ZERNIKE (à revoir !)
@@ -34,6 +34,7 @@ SA5=20√7 C_15
 =====================
 
 [Done]
+	Afficher séparément la longueur d’onde, le nombre d’ouverture et l’unité choisie – doit rester toujours visible
 	Fenetre de confirmation de fermeture application
 	Profils de la PSF à partir du max de la tache
 	Réduire le temps de calcul en réduisant le nbr de pts utilisés pour les calculs de PSF/FTM

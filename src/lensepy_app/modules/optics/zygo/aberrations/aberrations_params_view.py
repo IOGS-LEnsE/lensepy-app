@@ -36,25 +36,6 @@ class ParamsView(ModuleWidget):
         layout = QVBoxLayout()
         self.setLayout(layout)
 
-        # f_number
-        '''
-        f_number = self.parent.get_variables('f_number') if self.parent.is_variable('f_number')\
-            else self.parent.get_initial_params('f_number') or '4'
-        '''
-        f_number = '4'
-        #self.parent.set_variables('f_number', f_number)
-        self.f_number = LineEditWidget(title=translate('f_number_param'),
-                                       value = f_number, parent=self.controller)
-        # Wavelength
-        '''
-        w_length = self.parent.get_variables('wavelength') if self.parent.is_variable('wavelength') \
-            else self.parent.get_initial_params('wavelength') or '632.8'
-        '''
-        w_length = '632.8'
-        #self.parent.set_variables('wavelength', w_length)
-        self.wavelength = LineEditWidget(title=translate('wavelength_param'),
-                                         value=w_length, units='nm', parent=self.controller)
-
         ## PSF Padding for FFT
         self.padding_selector = ComboBoxBloc(translate('padding_selector'),
                                               self.padding_value,
@@ -67,24 +48,17 @@ class ParamsView(ModuleWidget):
         self.label_padding_size = LabelValueWidget(translate('label_padding_size'),
                                                    'OK', unit='pixels',
                                                    parent=self.controller)
-        # Lambda / nm
-        self.switch_scale = SwitchWidget('\u03BB', 'nm', parent=self.controller)
 
         # Global layout
-        layout.addWidget(self.f_number)
-        layout.addWidget(self.wavelength)
-        layout.addWidget(make_hline())
         layout.addWidget(self.padding_selector)
+        layout.addWidget(make_hline())
         layout.addWidget(self.label_phase_size)
         layout.addWidget(self.label_padding_size)
         layout.addWidget(make_hline())
-        layout.addWidget(self.switch_scale)
         layout.addStretch()
 
         # Signals
         self.padding_selector.selection_changed.connect(self.handle_padding_changed)
-        self.wavelength.edit_changed.connect(self.handle_values_changed)
-        self.f_number.edit_changed.connect(self.handle_values_changed)
 
     def set_phase(self, phase):
         self.phase = phase
@@ -98,31 +72,14 @@ class ParamsView(ModuleWidget):
     def get_padding_value(self):
         return int(self.padding_value[self.padding_selection-1])
 
-    def get_wavelength(self):
-        return float(self.wavelength.get_value())
-
-    def get_f_number(self):
-        return float(self.f_number.get_value())
-
     def handle_padding_changed(self):
         index_pad = self.padding_selector.get_index()
         self.padding_selection = index_pad + 1
         pad_factor = int(self.padding_value[self.padding_selection - 1])
         self.label_padding_size.set_value(str(pad_factor * self.size_phase), 'pixels')
 
-    def handle_values_changed(self):
-        self.changing_request = True
-
     def closeEvent(self, event):
         ## Update all the processes !!!
-        w_length = float(self.wavelength.get_value())
-        if w_length != float(self.controller.get_variables('wavelength')):
-            self.changing_request = True
-        self.controller.set_variables('wavelength', w_length)
-        f_number = float(self.f_number.get_value())
-        if f_number != float(self.controller.get_variables('f_number')):
-            self.changing_request = True
-        self.controller.set_variables('f_number', f_number)
         pad_factor = int(self.padding_value[self.padding_selection - 1])
         if pad_factor != self.controller.get_variables('pad_factor'):
             self.changing_request = True

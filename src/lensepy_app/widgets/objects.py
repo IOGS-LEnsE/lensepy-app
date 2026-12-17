@@ -27,9 +27,11 @@ from lensepy_app import *
 from lensepy_app.appli import *
 
 
-def message_box(warning="Warning - No File Loaded", text=""):
+def message_box(warning="Warning - No File Loaded", text="", css_style=''):
     """Open a warning dialog box."""
     dlg = QMessageBox()
+    if css_style != '':
+        dlg.setStyleSheet(css_style)
     dlg.setWindowTitle(warning)
     dlg.setText(text)
     dlg.setStandardButtons(
@@ -434,6 +436,7 @@ class LineEditWidget(ModuleWidget):
     Widget for line edit, including a title.
     """
     edit_changed = pyqtSignal(str)
+    edit_finished = pyqtSignal(str)
 
     def __init__(self, title:str='', value='', units='', parent=None):
         super().__init__(parent=parent)
@@ -492,6 +495,7 @@ class LineEditWidget(ModuleWidget):
             return
         self.value = self.line_edit.text()
         self.edit_changed.emit(self.value)
+        self.edit_finished.emit(self.value)
         self.update_block()
 
     def set_value(self, value):
