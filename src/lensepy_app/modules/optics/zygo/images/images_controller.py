@@ -26,7 +26,6 @@ class ZygoImagesController(TemplateController):
         """
         super().__init__(parent=parent)
         self.manager = parent
-        self.name = 'ZygoImagesController'
         self.mask_displayed = 0
         theme = self.manager.controller.get_config('global_theme')
         # Graphical layout
@@ -34,16 +33,13 @@ class ZygoImagesController(TemplateController):
         self.bot_left = ImagesChoiceView(self)
         self.bot_right = ImagesOpeningWidget(self)
         self.top_right = ImageDisplayWidget(self, bg_color=IMAGE_BG[theme])
-        self.set_variables('dataset_loaded', None)
 
         # Setup widgets
 
         if self.get_variables('dataset') is not None:
             self.data_set = self.get_variables('dataset')
             self.set_variables('mask_loaded', None)
-            print('Data_set OK')
             if not self.data_set.is_empty():
-                print(f'Data SET NOT EMPTY')
                 self.update_images()
                 self.set_variables('dataset_loaded', True)
                 if self.get_variables('dataset').has_mask():
@@ -52,7 +48,6 @@ class ZygoImagesController(TemplateController):
                 self.bot_right.set_enabled()
         else:
             self.data_set = DataSet()
-            self.set_variables('dataset_loaded', None)
             self.set_variables('dataset', self.data_set)
         # Signals
         self.bot_right.image_opened.connect(self.handle_image_opened)

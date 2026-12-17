@@ -1,8 +1,9 @@
 from lensepy import translate
+from lensepy_app.css import MESSAGE_BOX
 from PyQt6.QtWidgets import (
     QMainWindow, QSizePolicy,
     QHBoxLayout, QVBoxLayout, QGridLayout,
-    QLabel, QWidget, QPushButton
+    QLabel, QWidget, QPushButton, QMessageBox
 )
 from PyQt6.QtGui import QPixmap
 from PyQt6.QtCore import Qt, pyqtSignal
@@ -224,12 +225,28 @@ class MainWindow(QMainWindow):
 
 
     def closeEvent(self, event):
-        controller = self.manager.controller
-        if controller is not None:
-            cleanup = getattr(controller, "cleanup", None)
-            if callable(cleanup):
-                cleanup()
-        event.accept()
+        # Création de la boîte de dialogue de confirmation
+        msg_box = QMessageBox(self)
+        msg_box.setWindowTitle(translate('closing_confirmation'))
+        msg_box.setText(translate('closing_confirmation_msg'))
+        msg_box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        msg_box.setDefaultButton(QMessageBox.StandardButton.No)
+        theme = self.manager.get_config('global_theme')
+        msg_box.setStyleSheet(MESSAGE_BOX[theme])
+        reply = msg_box.exec()
+
+        if reply == QMessageBox.StandardButton.Yes:
+            controller = self.manager.controller
+            if controller is not None:
+                cleanup = getattr(controller, "cleanup", None)
+                if callable(cleanup):
+                    cleanup()
+            event.accept()
+        else:
+            event.ignore()  # Ignore l'événement, la fenêtre reste ouverte
+
+
+
 
     def resizeEvent(self, event):
         w_width = self.width()

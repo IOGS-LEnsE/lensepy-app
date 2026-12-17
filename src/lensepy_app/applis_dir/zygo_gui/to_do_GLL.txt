@@ -1,18 +1,17 @@
 
-
 À faire rapidement
 ==================
-	Revoir tous les axes (avec nouveau calcul PSF/FTM)
+	Revoir tous les axes (avec nouveau calcul PSF/FTM - en fonction padding)
+	Energie encerclée
 
-Verif IOGS ?
-	Revoir les affichages des menus (fond blanc)
-	Écrire plus gros les textes
 
 À faire prochainement
 =====================
     Déplacer f_number, wavelength, calcul axes dans PSF (ou Phase ??)
 	Afficher séparément la longueur d’onde, le nombre d’ouverture et l’unité choisie – doit rester toujours visible
-	Recentrer le masque et changer son rayon après l’avoir défini
+	Recentrer le masque et changer son rayon après l’avoir défini (+ affichage + gros du texte)
+	Paramètres Padding / Fenetre (taille, choix) + taille des images
+
 	Calcul des aberrations de Seidel – 3ème ordre - DANS lensepy.ZERNIKE (à revoir !)
 SA3 = 6√5 C_8-30√7 C_15
 CMA3 = 3√8 √(C_6^2+C_7^2 ) – angle =arctan⁡〖C_7/C_6 〗
@@ -24,6 +23,7 @@ SA5=20√7 C_15
 =====================
 	Réglage auto du temps d’exposition
 	Barre de progression dans ‘Lancer l’acquisition’ et 'Analyse Front d'ondes'
+	Acquisition : légende dans grille d'images après acquisition
 	Échelle de l’énergie encerclée  même choix par défaut que celui de la PSF
 	Ajouter des curseurs sur les graphiques (profils PSF, énergie encerclée et FTM)
 
@@ -34,10 +34,13 @@ SA5=20√7 C_15
 =====================
 
 [Done]
+	Fenetre de confirmation de fermeture application
 	Profils de la PSF à partir du max de la tache
 	Réduire le temps de calcul en réduisant le nbr de pts utilisés pour les calculs de PSF/FTM
 	Changer le titre du bouton ‘Aberrations’ Analyse du front d’onde
 	Afficher Crop interferomètre
+	Revoir les affichages des menus (fond blanc)
+	Écrire plus gros les textes
 	Légende des figures d’interférogramme
 	Limiter les menus des fenêtres graphiques
 	Ajouter les lignes de niveau sur les figures de front d’onde -> DOWNSAMPLING IMAGE !!

@@ -39,12 +39,13 @@ class ZygoAcquisitionController(TemplateController):
         self.thread = None
         self.worker = None
 
+        theme = self.manager.controller.get_config('global_theme')
         # Graphical layout
-        self.top_left = ImageDisplayWidget(self)
+        self.top_left = ImageDisplayWidget(self, bg_color=IMAGE_BG[theme])
         self.top_right = AcquisitionView(self)
         self.bot_left = CameraParamsView(parent=self)
         self.bot_right = PiezoControlView(self)
-        self.zoom_widget = ImageDisplayWidget(self)
+        self.zoom_widget = ImageDisplayWidget(self, bg_color=IMAGE_BG[theme])
         
         # Setup widgets
 
@@ -282,6 +283,9 @@ class ZygoAcquisitionController(TemplateController):
 
         if camera is None:
             return
+
+        if 'phase_results' in self.manager.variables:
+            del self.manager.variables['phase_results']
 
         self.thread = QThread()
         self.worker = AcquisitionLive(self, self.volt_list, camera, piezo)

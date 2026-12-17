@@ -182,6 +182,7 @@ class ZygoAberrationsController(TemplateController):
 
     def display_results(self, results, first=True):
         self.set_variables('phase_results', results)
+        self.set_variables('phase', results['phase'])
         ## Update Local Variables / Results
         self.zernike_coeffs = results['zernike_coeffs']
         self.params_window.set_phase(self.get_variables('phase'))
@@ -358,6 +359,7 @@ class ProcessDataWorker(Worker):
                 'mask_radius': self.mask_radius,
                 'surface': self.surface,
                 'mask': self.mask,
+                'phase': self.phase,
                 'zernike_coeffs': self.zernike_coeffs
             }
             self.finished.emit(results)
@@ -369,11 +371,11 @@ class ProcessDataWorker(Worker):
         match index:
             case 1:
                 ## GET PHASE
-                if self.manager.variables['phase'] is None:
+                if self.get_variables('phase') is None:
                     self.phase = PhaseModel(data_set=self.data_set)
-                    self.manager.variables['phase'] = self.phase
+                    self.set_variables('phase', self.phase)
                 else:
-                    self.phase = self.manager.variables['phase']
+                    self.phase = self.get_variables('phase')
                 return
             case 2:
                 ## PROCESS AUTO-MASK
@@ -392,6 +394,15 @@ class ProcessDataWorker(Worker):
                 for k in range(self.nb_coeff + 1):
                     self.zernike_coeffs.process_zernike_coefficient(k)
                 return
+
+    def get_variables(self, index):
+        if index in self.manager.variables:
+            return self.manager.variables[index]
+        else:
+            return None
+
+    def set_variables(self, index, value):
+        self.manager.variables[index] = value
 
 
 class ProcessPSFWorker(Worker):

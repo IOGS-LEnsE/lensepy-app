@@ -8,3 +8,5 @@ maskslite_menu;Gestion Masques
 interfer_control_menu;Analyses / Figures
 aberrations_menu;Analyse Front d’Onde
 simulation_menu;Simulation (Zernike)
+closing_confirmation;Confirmation de fermeture
+closing_confirmation_msg;Souhaitez-vous quitter l'application ?

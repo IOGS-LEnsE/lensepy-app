@@ -3,7 +3,7 @@ __all__ = [
     'STYLE_H1', 'STYLE_H2', 'STYLE_H3', 'NO_STYLE',
     'STYLE_L', 'STYLE_T', 'STYLE_LINEEDIT',
     'STYLE_CHECKBOX', 'GAUGE_BG', 'LABEL_BG', 'IMAGE_BG', 'IMAGE_INTRO_BG',
-    'IMAGE_TEXT', 'STYLE_COMBOBOX',
+    'IMAGE_TEXT', 'STYLE_COMBOBOX', 'MESSAGE_BOX',
     'styleL', 'styleT', 'styleL_s', 'styleT_s',
     'INACTIVATED_BUTTON', 'ACTIVATED_BUTTON', 'DISABLED_BUTTON',
     'BUTTON_HEIGHT', 'OPTIONS_BUTTON_HEIGHT', 'StyleSheet'
@@ -345,6 +345,48 @@ StyleSheet = '''
     background-color: #FF960A;
 }
 '''
+
+
+MESSAGE_BOX = {
+    'WHITE':
+"""
+    QMessageBox {
+        background-color: #2b2b2b; 
+    }
+    QLabel { 
+        color: white; 
+        font-size: 14px; 
+    }
+    QPushButton { 
+        background-color: #444; 
+        color: white; 
+        border: 1px solid #666; 
+        padding: 5px; 
+    }
+    QPushButton:hover { 
+        background-color: #555; 
+    }
+""",
+    'BLACK':
+"""
+    QMessageBox {
+        background-color: #2b2b2b; 
+    }
+    QLabel { 
+        color: white; 
+        font-size: 14px; 
+    }
+    QPushButton { 
+        background-color: #444; 
+        color: white; 
+        border: 1px solid #666; 
+        padding: 5px; 
+    }
+    QPushButton:hover { 
+        background-color: #555; 
+    }
+"""
+}
 
 def progress_bar_color(bg_color, fg_color):
     css_text = (f'QProgressBar {{ border: 2px solid #444;'

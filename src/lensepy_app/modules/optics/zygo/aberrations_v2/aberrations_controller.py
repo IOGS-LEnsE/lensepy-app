@@ -172,9 +172,10 @@ class ZygoAberrationsController(TemplateController):
 
     def display_results(self, results, first=True):
         self.manager.variables['phase_results'] = results
+        self.set_variables('phase', results['phase'])
         ## Update Local Variables / Results
         self.zernike_coeffs = results['zernike_coeffs']
-        self.params_window.set_phase(self.manager.variables['phase'])
+        self.params_window.set_phase(self.get_variables('phase'))
 
         if first:
             self.top_left.deleteLater()
