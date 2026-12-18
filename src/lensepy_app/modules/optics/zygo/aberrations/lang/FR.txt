@@ -51,3 +51,6 @@ surface_slice;Coupe du front d'onde
 wavelength_param;Longueur d'onde
 f_number_param;Nombre d'ouverture
 meas_options_title;Options Mesures
+surface_pad;Front d'onde (avec padding)
+surface_3D;Front d'onde en 3D
+surface_3D_iso;Frond d'onde 3D Iso

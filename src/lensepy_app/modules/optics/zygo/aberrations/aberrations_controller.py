@@ -34,7 +34,7 @@ class ZygoAberrationsController(TemplateController):
         TO DELETE
         '''
         file_path = '../../../../lensepy-data/optics/zygo/test4.mat'
-        file_path = '../lensepy-data/optics/zygo/test4.mat'
+        file_path = '../lensepy-data/optics/zygo/test6_f150.mat'
         data_set = DataSet()
         data_set.load_images_set_from_file(file_path)
         data_set.load_masks_from_file(file_path)
@@ -430,11 +430,14 @@ class ProcessPSFWorker(Worker):
         self.psf_model = None
         self.psf = None
         self.psf_perfect = None
+        self.surface_pad = None
+        self.mask_pad = None
         self.center_x = 0
         self.pad_factor = self.manager.controller.get_variables('pad_factor')
         self.ftm = None
         self.ftm_perfect = None
         self.circled_energy = None
+        self.circled_energy_perfect = None
         self.strehl_ratio = 1
 
     def run(self):
@@ -446,13 +449,15 @@ class ProcessPSFWorker(Worker):
             # Result
             ## Create all data then send in a dict ??
             results = {
+                'new_surface': self.surface_pad,
                 'psf_model': self.psf_model,
                 'psf': self.psf,
                 'psf_perfect': self.psf_perfect,
                 'ftm': self.ftm,
                 'ftm_perfect': self.ftm_perfect,
                 'strehl': np.round(self.strehl_ratio, 6),
-                'circled_energy': self.circled_energy
+                'circled_energy': self.circled_energy,
+                'circled_energy_perfect': self.circled_energy_perfect
             }
             self.finished.emit(results)
 
@@ -465,7 +470,7 @@ class ProcessPSFWorker(Worker):
                 ## GET PHASE
                 # Corrected phase :
                 wavefront = self.manager.controller.wavefront_disp
-                self.phase = self.manager.variables['phase']
+                self.phase = self.get_variables('phase')
                 if wavefront is not None:
                     surface, size_s = wavefront, wavefront.shape[0]
                 else:
@@ -476,6 +481,7 @@ class ProcessPSFWorker(Worker):
                 self.psf, self.psf_perfect, self.center_x, self.pad_factor = (
                     self.psf_model.get_psf_new(normalized=True,
                                             pad_factor=self.pad_factor))
+                self.surface_pad, no_val, self.mask_pad = self.psf_model.get_new_surface()
                 return
             case 2:
                 ## PROCESS FTM
@@ -485,5 +491,14 @@ class ProcessPSFWorker(Worker):
                 return
             case 3:
                 ## PROCESS CIRCLED ENERGY - TO DO
-                self.circled_energy = self.psf_model.get_circled_energy()
+                self.circled_energy, self.circled_energy_perfect = self.psf_model.get_circled_energy()
                 return
+
+    def get_variables(self, index):
+        if index in self.manager.variables:
+            return self.manager.variables[index]
+        else:
+            return None
+
+    def set_variables(self, index, value):
+        self.manager.variables[index] = value

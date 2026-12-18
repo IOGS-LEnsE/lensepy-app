@@ -33,6 +33,7 @@ display_options_values = [
     'ftm_only',
     'ftm_slice',
     'circled_energy',
+    'surface_pad',
     'surface_3D',
     'surface_3D_iso'
 ]
@@ -142,35 +143,7 @@ class MainGraphView(ModuleWidget):
         # Axis construction for PSF
         N_Phi = N_size / pad_factor  # pupil diameter in pixel
         '''
-        '''From Matlab
-        Ne = 512;
-        %choix du zoom_psf
-        %1 : Ne = 512 N_Phi 256
-        %2 : Ne = 512 N_Phi 128
-        N_Phi= Ne/(2^zoom_psf);
-        Rapport_pupille_plan=Ne/N_Phi; %taille du cadre sur taille de la pupille
-        Lambda = 632.8*1E-6 %en mm
-        Rayon_image=Lambda*N_ouverture;
-        x_image = 1e3 * (Rayon_image / Rapport_pupille_plan) * (-Ne / 2:+Ne / 2-1); %axe
 
-        Autre source
-        NA = f_number
-        # 1. Pas d'échantillonnage de la PSF
-        dx_um = lambda_um / (2 * NA * pad_factor)
-        dx_lambda = 1 / (2 * NA * pad_factor)
-
-        # 2. Axes de la PSF
-        axis_psf_um = np.arange(-N_size//2, N_size//2) * dx_um
-        axis_psf_lambda = np.arange(-N_size//2, N_size//2) * dx_lambda
-
-        # 3. Axes de la pupille / FTM (si on veut le diamètre physique)
-        # D_phys = (N_size / pad_factor) * delta_rho  # delta_rho vient de l'export Zygo
-        axis_ftm_um = np.linspace(-D_phys/2, D_phys/2, N_size)
-        '''
-        '''
-        image_radius = wavelength * f_number
-        x_ax_surface = np.linspace(-N_size // 2, N_size // 2 - 1, N_size) * image_radius / pad_factor * 1e6  # um
-        '''
         x_ax_surface = np.linspace(-N_size // 2, N_size // 2 - 1, N_size)
         # Process depending on top/bot and data to display
         if value == translate('psf_and_slice'):
@@ -179,6 +152,8 @@ class MainGraphView(ModuleWidget):
             widget = self._display_surface_3D_iso()
         elif value == translate('surface_3D'):
             widget = self._display_surface_3D()
+        elif value == translate('surface_pad'):
+            widget = self._display_surface_pad()
         elif value == translate('psf_only'):
             widget = self._display_psf_only(x_ax_surface)
         elif value == translate('psf_log'):
@@ -215,10 +190,18 @@ class MainGraphView(ModuleWidget):
         # Met à jour la référence
         self.main_chart = new_widget
 
-    def _display_psf_and_slice(self, axis=None):
+    def _display_psf_and_slice(self, axis=None, auto=False):
         psf = self.get_variables('psf_results')['psf']
         # Zoom In ?
-        psf_c, size_z = zoom_image_square(psf, threshold=0.001)
+        # psf_c, size_z = zoom_image_square(psf, threshold=0.001)
+        if auto:
+            pad_factor = int(self.controller.get_variables('pad_factor'))
+            size_z = psf.shape[0] // pad_factor
+            print(f'Size z = {size_z}')
+            psf_c = crop_square_radius(psf, size_z)
+        else:
+            psf_c = psf
+            size_z = psf_c.shape
         # Axis construction (with zoom)
         N_size = psf.shape[0]
         N_zoom = psf_c.shape[0]
@@ -235,8 +218,19 @@ class MainGraphView(ModuleWidget):
         widget.set_y_axis(x_axis, label=translate('x_axis_in_um'))
         return widget
 
+    def _display_surface_pad(self, axis=None):
+        new_surface = self.get_variables('psf_results')['new_surface']
+
+        # Display
+        widget = Wavefront2D(translate('psf_only_title'), colormap=self.colormap)
+        widget.set_x_label(translate('x_axis_in_um'))
+        widget.set_y_label(translate('x_axis_in_um'))
+        widget.set_data(np.angle(new_surface)) #, x_axis=x_axis, y_axis=x_axis)
+        return widget
+
     def _display_circled_energy(self, axis=None):
-        circ_c, circ_p = self.get_variables('psf_results')['circled_energy']
+        circ_c = self.get_variables('psf_results')['circled_energy']
+        circ_p = self.get_variables('psf_results')['circled_energy_perfect']
 
         x_axis = np.linspace(0, len(circ_c)-1, len(circ_c))
         # Display
@@ -254,8 +248,12 @@ class MainGraphView(ModuleWidget):
         psf = self.get_variables('psf_results')['psf']
         psf_p = self.get_variables('psf_results')['psf_perfect']
         # Zoom In ?
+        '''
         psf_c, size_z = zoom_image_square(psf, threshold=0.001)
         psf_p = crop_square_radius(psf_p, size_z)
+        '''
+        psf_c = psf
+        size_z = psf_c.shape
         # Axis construction (with zoom)
         N_size = psf.shape[0]
         N_zoom = psf_c.shape[0]
@@ -290,7 +288,11 @@ class MainGraphView(ModuleWidget):
         # TO UPDATE
         psf = self.get_variables('psf_results')['psf']
         # Zoom In ?
+        '''
         psf_c, size_z = zoom_image_square(psf, threshold=0.001)
+        '''
+        psf_c = psf
+        size_z = psf_c.shape
         # Axis construction (with zoom)
         N_size = psf.shape[0]
         N_zoom = psf_c.shape[0]
@@ -310,7 +312,11 @@ class MainGraphView(ModuleWidget):
     def _display_psf_log(self, axis=None):
         psf = self.get_variables('psf_results')['psf']
         # Zoom In ?
+        '''
         psf_c, size_z = zoom_image_square(psf, threshold=0.001)
+        '''
+        psf_c = psf
+        size_z = psf_c.shape
         # Axis construction (with zoom)
         N_size = psf.shape[0]
         N_zoom = psf_c.shape[0]

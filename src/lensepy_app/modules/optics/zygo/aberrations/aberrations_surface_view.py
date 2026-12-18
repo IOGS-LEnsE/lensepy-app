@@ -239,8 +239,8 @@ class SecondResultsWidget(ModuleWidget):
         return widget
 
     def _display_circled_energy(self, axis=None):
-        circ_c, circ_p = self.get_variables('psf_results')['circled_energy']
-
+        circ_c = self.get_variables('psf_results')['circled_energy']
+        circ_p = self.get_variables('psf_results')['circled_energy_perfect']
         x_axis = np.linspace(0, len(circ_c)-1, len(circ_c))
         # Display
         widget = XYChartWidget(parent=self.controller)

@@ -59,7 +59,7 @@ class ImageDisplayWidget(ModuleWidget):
         self.bits_depth = 8
         self.zoom = zoom
         self.pixmap_item = None
-        self.text_item = None
+        self.text_items = {}
 
         # --- Scene & View ---
         self.scene = QGraphicsScene(self)
@@ -79,7 +79,7 @@ class ImageDisplayWidget(ModuleWidget):
     # ------------------------------------------------------------------
     # Public methods
     # ------------------------------------------------------------------
-    def set_image_from_array(self, pixels_array: np.ndarray, text: str = ''):
+    def set_image_from_array2(self, pixels_array: np.ndarray, text: str = ''):
         """Affiche une image NumPy (grayscale ou RGB)."""
         if pixels_array is None:
             return
@@ -117,6 +117,45 @@ class ImageDisplayWidget(ModuleWidget):
             self._draw_crosshair(self.selected_point.x(), self.selected_point.y())
 
         # Ajustement automatique
+        QTimer.singleShot(0, self._update_view_fit)
+
+    def set_image_from_array(self, pixels_array: np.ndarray, text: str = ''):
+        """Affiche une image NumPy et réinitialise les éléments graphiques."""
+        if pixels_array is None:
+            return
+        if sip.isdeleted(self) or sip.isdeleted(self.scene):
+            return
+
+        # 1. Nettoyage
+        if self.pixmap_item:
+            self.scene.removeItem(self.pixmap_item)
+            self.pixmap_item = None
+
+        for item in self.text_items.values():
+            self.scene.removeItem(item)
+        self.text_items.clear()
+
+        # 2. Conversion et Affichage Image
+        qimage = self._convert_array_to_qimage(pixels_array)
+        if qimage is None:
+            return
+
+        pixmap = QPixmap.fromImage(qimage)
+        self.pixmap_item = self.scene.addPixmap(pixmap)
+
+        # On s'assure que l'image est au niveau Z=0
+        self.pixmap_item.setZValue(0)
+
+        self.scene.setSceneRect(self.pixmap_item.boundingRect())
+
+        # 3. Ajout du texte initial si présent
+        if text:
+            # On utilise une couleur contrastée (ex: rouge) pour tester la visibilité
+            self.set_text("default", text, (10, 10), color='red')
+
+        if hasattr(self, 'selected_point') and self.selected_point:
+            self._draw_crosshair(self.selected_point.x(), self.selected_point.y())
+
         QTimer.singleShot(0, self._update_view_fit)
 
     def set_bits_depth(self, value_depth: int):
@@ -177,15 +216,19 @@ class ImageDisplayWidget(ModuleWidget):
         Adjust the view to the image size, without scrollbars,
         and without enlarging images that are smaller than the view.
         """
+        """Ajuste la vue pour inclure TOUS les éléments de la scène."""
         if not self.pixmap_item:
             return
-
         if self.view.viewport().width() <= 1:
             return
 
         self.view.resetTransform()
+
+        # AU LIEU DE : self.view.fitInView(self.pixmap_item, ...)
+        # UTILISEZ : self.scene.itemsBoundingRect()
+        # Cela calcule le rectangle englobant l'image ET tous les textes.
         self.view.fitInView(
-            self.pixmap_item,
+            self.scene.itemsBoundingRect(),
             Qt.AspectRatioMode.KeepAspectRatio
         )
 
@@ -193,6 +236,38 @@ class ImageDisplayWidget(ModuleWidget):
         """Ajuste l'image automatiquement lors du redimensionnement."""
         super().resizeEvent(event)
         self._update_view_fit()
+
+    def set_text(self, label: str, text: str, position: tuple, color: str = 'black', size=12):
+        """Ajoute ou modifie un texte sur l'image."""
+        if text is None or text == '':
+            if label in self.text_items:
+                item = self.text_items.pop(label)
+                self.scene.removeItem(item)
+            return
+
+        if label in self.text_items:
+            item = self.text_items[label]
+            item.setPlainText(text)
+            item.setPos(position[0], position[1])
+            item.setDefaultTextColor(QColor(color))
+        else:
+            font = QFont('Arial', size, QFont.Weight.Bold)  # Police plus grasse pour visibilité
+            item = QGraphicsTextItem(text)
+            item.setFont(font)
+            item.setDefaultTextColor(QColor(color))
+            item.setPos(position[0], position[1])
+
+            # IMPORTANT : Force le texte à être AU-DESSUS de l'image
+            item.setZValue(1)
+
+            self.scene.addItem(item)
+            self.text_items[label] = item
+
+    def remove_text(self, label: str):
+        """Supprime un texte spécifique via son label."""
+        if label in self.text_items:
+            item = self.text_items.pop(label)
+            self.scene.removeItem(item)
 
 
 class ImageDisplayWithPoints(ImageDisplayWidget):
@@ -518,5 +593,6 @@ if __name__ == '__main__':
     # Create a test RGB image 256x256
     test_image = np.random.randint(0, 256, (256, 256, 3), dtype=np.uint8)
     widget.set_image_from_array(test_image, text="Test Image")
+    widget.set_text('T1', 'Test', (100, 100), color="white")
     widget.show()
     sys.exit(app.exec())

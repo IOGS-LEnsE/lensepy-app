@@ -4,6 +4,7 @@ import os
 import cv2
 import numpy as np
 from PyQt6.QtCore import pyqtSignal
+
 from lensepy_app.modules.optics.zygo.images.images_views import (
     ImagesOpeningWidget, ImagesChoiceView)
 from lensepy_app.appli._app.template_controller import TemplateController
@@ -59,11 +60,30 @@ class ZygoImagesController(TemplateController):
     def update_images(self):
         images_grid = generate_images_grid(self.data_set.get_images_sets(1))
         self.top_right.set_image_from_array(images_grid)
+        self._set_legend_grid(images_grid)
         image1 = self.data_set.images_sets.get_image_from_set(1,1)
         self.top_left.set_image_from_array(image1)
         self.bot_left.update_dataset(self.data_set)
         self.set_variables('dataset_loaded', True)
         self.manager.update_menu()
+
+    def _set_legend_grid(self, image):
+        h, w = image.shape
+        delta_h = h//2 - 70
+        delta_w = 30
+        size_text = 40
+        position = (0 * w // 3 + delta_w, 0* h//2 + delta_h)
+        self.top_right.set_text('T1', '\u03C6 = 0', position, size=size_text, color="white")
+        position = (1 * w // 3 + delta_w, 0 * h // 2 + delta_h)
+        self.top_right.set_text('T2', '\u03C6 = \u03C0 / 2', position, size=size_text, color="white")
+        position = (2 * w // 3 + delta_w, 0 * h // 2 + delta_h)
+        self.top_right.set_text('T3', '\u03C6 = \u03C0', position, size=size_text, color="white")
+        position = (0 * w // 3 + delta_w, 1 * h // 2 + delta_h)
+        self.top_right.set_text('T4', '\u03C6 = 3 \u03C0 / 2', position, size=size_text, color="white")
+        position = (1 * w // 3 + delta_w, 1 * h // 2 + delta_h)
+        self.top_right.set_text('T5', '\u03C6 = 2 \u03C0', position, size=size_text, color="white")
+        position = (2 * w // 3 + delta_w, 1 * h // 2 + delta_h)
+        self.top_right.set_text('T6', 'Somme 4 images', position, size=size_text, color="white")
 
     def handle_saving_png(self, filepath):
         """Save grid and first image to png file."""

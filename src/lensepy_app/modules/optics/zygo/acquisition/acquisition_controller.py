@@ -220,6 +220,7 @@ class ZygoAcquisitionController(TemplateController):
         if images:
             g_images = generate_images_grid(images)
             self.zoom_widget.set_image_from_array(g_images)
+            self._set_legend_grid(g_images)
             self.zoom_activated = True
             self.top_right.set_zoom_enabled(False)
             self.zoom_widget.showMaximized()
@@ -229,6 +230,24 @@ class ZygoAcquisitionController(TemplateController):
         self.zoom_activated = False
         self.top_right.set_zoom_enabled()
         self.start_live()
+
+    def _set_legend_grid(self, image):
+        h, w = image.shape
+        delta_h = h//2 - 70
+        delta_w = 30
+        size_text = 40
+        position = (0 * w // 3 + delta_w, 0* h//2 + delta_h)
+        self.top_right.set_text('T1', '\u03C6 = 0', position, size=size_text, color="white")
+        position = (1 * w // 3 + delta_w, 0 * h // 2 + delta_h)
+        self.top_right.set_text('T2', '\u03C6 = \u03C0 / 2', position, size=size_text, color="white")
+        position = (2 * w // 3 + delta_w, 0 * h // 2 + delta_h)
+        self.top_right.set_text('T3', '\u03C6 = \u03C0', position, size=size_text, color="white")
+        position = (0 * w // 3 + delta_w, 1 * h // 2 + delta_h)
+        self.top_right.set_text('T4', '\u03C6 = 3 \u03C0 / 2', position, size=size_text, color="white")
+        position = (1 * w // 3 + delta_w, 1 * h // 2 + delta_h)
+        self.top_right.set_text('T5', '\u03C6 = 2 \u03C0', position, size=size_text, color="white")
+        position = (2 * w // 3 + delta_w, 1 * h // 2 + delta_h)
+        self.top_right.set_text('T6', 'Somme 4 images', position, size=size_text, color="white")
 
     def handle_exposure_changed(self, value):
         """

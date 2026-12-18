@@ -34,11 +34,11 @@ class ZygoInterferControlController(TemplateController):
         self.zernike_coeffs = Zernike(self.phase)
         self.displayed_surface = '2D_unwrap'
 
-        mask, _ = self.phase.cropped_masks_sets.get_mask(1)
+        self.mask, _ = self.phase.cropped_masks_sets.get_mask(1)
         image = self.phase.cropped_images_sets.get_image_from_set(1, 1)
-        mask = self._shrink_mask(mask, pixels=10)
+        #mask = self._shrink_mask(mask, pixels=10)
 
-        self.masked_image = image * mask
+        self.masked_image = image * self.mask
         # TO DO  - default colormap in default_parameters
         self.colormap_2D = 'cividis'
         self.colormap_2D = 'plasma'
@@ -96,6 +96,30 @@ class ZygoInterferControlController(TemplateController):
         pv, rms = process_statistics_surface(self.corrected_phase)
         self.bot_left.set_pv_corrected(pv, '\u03BB')
         self.bot_left.set_rms_corrected(rms, '\u03BB')
+
+    def _shrink_masked_image(self, image_masked, pixels):
+        if isinstance(image_masked, np.ma.MaskedArray):
+            mask = image_masked.mask.copy()  # On travaille sur une copie du masque
+            h, w = mask.shape
+
+            mask[0:1, :] = False
+            mask[:, 0:1] = False
+            mask[w - 2:w - 1, :] = False
+            mask[:, h - 2:h - 1] = False
+
+            mask_array = np.asarray(mask, dtype=np.uint8) * 255
+            size = 2 * pixels + 1
+            kernel = cv2.getStructuringElement(
+                cv2.MORPH_ELLIPSE,
+                (size, size)
+            )
+            # Erode
+            shrink_mask_array = cv2.erode(mask_array, kernel, iterations=1)
+            shrink_mask = shrink_mask_array > 1
+            result = np.ma.masked_array(image_masked.data, mask=shrink_mask)
+        else:
+            result = image_masked
+        return result
 
     def _shrink_mask(self, mask, pixels):
         h, w = mask.shape
@@ -209,7 +233,6 @@ class ZygoInterferControlController(TemplateController):
         else:
             unwrapped_array = self.unwrapped_phase.filled(np.nan)
             title = translate('unwrapped_3D_surface')
-
         Z2 = np.ma.masked_where(np.logical_not(mask), unwrapped_array)
         # Gain ?
         Z1 = Z2 * gain

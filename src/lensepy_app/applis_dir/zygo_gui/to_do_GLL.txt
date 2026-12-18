@@ -4,12 +4,10 @@
 	Revoir tous les axes (avec nouveau calcul PSF/FTM - en fonction padding)
     Déplacer f_number, wavelength, calcul axes dans PSF (ou Phase ??)
 	Ajouter interaction avec f_number...
-	Energie encerclée
-
 
 À faire prochainement
 =====================
-	Recentrer le masque et changer son rayon après l’avoir défini
+	Recentrer le masque et changer son rayon après l'avoir défini
 	Paramètres Padding / Fenetre (taille, choix) + taille des images
 
 	Calcul des aberrations de Seidel – 3ème ordre - DANS lensepy.ZERNIKE (à revoir !)
